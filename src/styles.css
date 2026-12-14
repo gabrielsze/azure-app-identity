@@ -50,15 +50,10 @@ em { font-style: normal; color: var(--accent); }
   color: var(--accent);
 }
 .wires { position: absolute; width: 100%; height: 100%; }
-.wave .wires { mask-image: linear-gradient(90deg, transparent, black 12% 88%, transparent); }
 .pulse { animation: travel 2s ease-in-out 2 both; filter: drop-shadow(0 0 6px currentColor); }
 @keyframes travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 .node { position: absolute; top: 50%; transform: translate(-50%, -50%); }
-.node-0 { left: 14.44%; }
 .node-1 { left: 50%; }
-.node-2 { left: 85.56%; }
-.pair .node-0 { left: 25%; }
-.pair .node-1 { left: 75%; }
 .node span {
   position: absolute;
   width: min(170px, 30cqw);
@@ -323,7 +318,6 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outli
 .stage .visual { width: 100%; margin: 10px 0; }
 .stage .sequence { margin: auto; padding: 4px 0; }
 .stage .arrow { min-height: 47px; }
-.stage .flow { --size: clamp(52px, 15cqw, 88px); }
 .inspector { padding: 22px 26px 10px; border-left: 1px solid var(--edge); font-size: 15px; }
 .explanation p { color: var(--secondary); margin-top: 6px; }
 .inspector h2 { font-size: 21px; line-height: 1.25; margin-top: 5px; }
@@ -367,7 +361,6 @@ pre { overflow-x: auto; font-size: 14px; }
   .story > p { padding: 0; font-size: 15px; margin-top: 8px; }
   .path b { display: none; }
   .stage { border-radius: 28px 28px 0 0; padding: 12px; }
-  .stage .flow { height: 158px; --size: clamp(48px, 15cqw, 66px); }
   .stage .visual { margin: 6px 0; }
   .stage .arrow { min-height: 42px; padding-block: 6px; }
   .stage .play { width: 42px; height: 42px; }

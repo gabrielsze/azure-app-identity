@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Moon, Sun } from 'lucide-react'
 import { chapters } from './chapters'
-import { Flow } from './Flow'
+import { Architecture } from './Architecture'
 import { Player, MonitorExperiment, localSteps, steps } from './Walkthrough'
 
 const repo = 'https://github.com/gabrielsze/azure-app-identity'
@@ -91,7 +91,9 @@ function Home() {
           <a className="primary" href="#fundamentals">Start walkthrough <ArrowRight size={17} /></a>
           <a className="link" href="#chapters">All chapters <ChevronDown size={16} /></a>
         </div>
-        <div className="visual"><Flow step={0} actors={chapters[0].lesson?.actors} /></div>
+        {chapters[0].lesson && (
+          <div className="visual"><Architecture chapter={0} step={0} message={chapters[0].lesson.script[0]} /></div>
+        )}
       </article>
       <section id="chapters" tabIndex={-1}>
         <h2>One storefront, seven chapters</h2>

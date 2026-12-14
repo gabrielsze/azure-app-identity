@@ -4,7 +4,7 @@ import { Flow, type Actors, type Step } from './Flow'
 import { Architecture } from './Architecture'
 
 const themes = [
-  { name: 'Air', diagram: 'Wave' },
+  { name: 'Air', diagram: 'Architecture' },
   { name: 'Midnight', diagram: 'Orbit' },
   { name: 'Paper', diagram: 'Sequence' },
 ]
@@ -82,7 +82,7 @@ export function Player({ chapter = 4, script, actors, diagram, local, children }
   const [view, setView] = useState(() => {
     try {
       const saved = localStorage.getItem('identity-lab-diagram')
-      return saved === 'Wave' || saved === 'Sequence' ? saved : 'Architecture'
+      return saved === 'Sequence' ? 'Sequence' : 'Architecture'
     } catch {
       return 'Architecture'
     }
@@ -131,7 +131,7 @@ export function Player({ chapter = 4, script, actors, diagram, local, children }
 
   const visual = (
     <div className={`visual ${paused ? 'paused' : ''}`}>
-      {!diagram && view === 'Architecture'
+      {(diagram ?? view) === 'Architecture'
         ? <Architecture chapter={chapter} step={step} message={script[step]} local={local} />
         : <Flow key={String(local)} diagram={diagram ?? view} step={step} local={local} actors={actors} script={script} onSeek={seek} />}
     </div>
@@ -161,7 +161,7 @@ export function Player({ chapter = 4, script, actors, diagram, local, children }
     <div className="workspace">
       <section className="stage" aria-label="Interactive diagram">
         <div className="switcher" role="group" aria-label="Diagram view">
-          {['Architecture', 'Wave', 'Sequence'].map(name => (
+          {['Architecture', 'Sequence'].map(name => (
             <button key={name} aria-pressed={view === name} onClick={() => changeView(name)}>{name}</button>
           ))}
         </div>
