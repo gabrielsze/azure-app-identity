@@ -28,6 +28,8 @@ Open the local URL printed by Vite. The site uses the `/azure-app-identity/` bas
 
 ## Interactive walkthroughs
 
-Choose **Start walkthrough** for Chapter 01 or open any of the seven chapters directly. Step through the diagram, change the scenario under **Try it**, and follow the footer link for the corresponding notes. All examples are simulated; no sign-in, real tokens or Azure subscription required.
+Choose **Start walkthrough** for Chapter 01 or open any of the six chapters directly. Step through the diagram, change the scenario under **Try it**, and follow the footer link for the corresponding notes. All examples are simulated; no sign-in, real tokens or Azure subscription required.
 
-In Chapter 05, compare a simulated Azure Container App with a local app using a developer’s Azure CLI account. Toggle Reader for the managed identity to see why a successful local read can fail in Azure.
+In Chapter 02, open **Under the hood: OAuth & PKCE** to explore the same token request in more detail. Return to the overview to resume your step, or continue straight to the gateway in Chapter 03.
+
+In Chapter 04, compare a simulated Azure Container App with a local app using a developer’s Azure CLI account. Toggle Reader for the managed identity to see why a successful local read can fail in Azure.

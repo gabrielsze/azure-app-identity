@@ -1,7 +1,7 @@
-import { Bot, Boxes, Cloud, Database, Fingerprint, Globe, KeyRound, Laptop, Route, Server, ShieldCheck, Ticket, type LucideIcon } from 'lucide-react'
+import { Bot, Boxes, Cloud, Database, Fingerprint, Globe, Laptop, Route, Server, ShieldCheck, Ticket, type LucideIcon } from 'lucide-react'
 import type { Actors, Step } from './Flow'
 
-type Lesson = {
+export type Lesson = {
   headline: [string, string]
   actors: Actors
   script: Step[]
@@ -19,7 +19,7 @@ export type Chapter = {
   icon: LucideIcon
   text: string
   anchor: string
-  lesson?: Lesson
+  lesson?: Lesson & { underTheHood?: Lesson }
 }
 
 export const chapters: Chapter[] = [
@@ -49,16 +49,16 @@ export const chapters: Chapter[] = [
     id: 'tokens', title: 'Inside a token', icon: Ticket,
     pathLabel: 'Tokens',
     story: 'Alice selects order #1042. The ID token that powered her greeting belongs to the storefront. The Orders API needs a token meant for it.',
-    bridge: 'How did the browser obtain that access token without storing a client secret?',
-    text: 'Choose the right token for Alice’s first order request.',
+    bridge: 'With the access token attached, who checks whether Alice owns order #1042?',
+    text: 'Choose the right token for Alice’s order and explore OAuth & PKCE under the hood.',
     anchor: '3-id-token-vs-access-token',
     lesson: {
       headline: ['Two tokens.', 'Two audiences.'],
       actors: [['Storefront', Laptop], ['Entra ID', 'shield'], ['Orders API', Server]],
       script: [
-        ['Request Orders.Read', 'The storefront requests permission to read orders on Alice’s behalf. Entra ID can use her existing sign-in session.', '0-1'],
+        ['Request Orders.Read', 'This storefront requests Orders.Read when Alice opens her order. It could also have requested it at sign-in and received both tokens together.', '0-1'],
         ['Receive an access token', 'After any required consent, Entra ID issues an access token for the Orders API. The ID token stays with the storefront.', '1-0'],
-        ['Request order #1042', 'The storefront sends the access token with its request for #1042. This view shows the intended recipient; we’ll follow the request through the gateway in Chapter 4.', '0-2'],
+        ['Request order #1042', 'The storefront sends the access token with its request for #1042. The Orders API is the intended recipient. Next, follow this same request through the gateway.', '0-2'],
       ],
       question: 'Who should receive this token?',
       options: [
@@ -66,30 +66,22 @@ export const chapters: Chapter[] = [
         ['Access token', 'Orders API', 'The audience now identifies the API. The delegated scope (scp) describes what the client may request for Alice.'],
       ],
       takeaway: 'These are fictional excerpts from JWT payloads. Reading claims is not proof that a token is valid. The receiving application must validate it.',
-    },
-  },
-  {
-    id: 'oauth-pkce', title: 'OAuth & PKCE', icon: KeyRound,
-    pathLabel: 'OAuth & PKCE',
-    story: 'Look inside the first two arrows of Chapter 2. This is the same token request for #1042, shown in detail, not another sign-in or order request.',
-    bridge: 'Back to #1042: who checks the token, and who checks whether Alice owns the order?',
-    text: 'Explore the code exchange behind the access token and when it can be reused.',
-    anchor: '7-what-is-pkce',
-    lesson: {
-      headline: ['Inside the', 'token exchange.'],
-      actors: [['Storefront', Laptop], ['Entra ID', 'shield']],
-      script: [
-        ['Send a challenge', 'The storefront has no Orders.Read token yet. The Microsoft Authentication Library (MSAL) creates a temporary verifier and sends a challenge derived from it.', '0-1'],
-        ['Return a code', 'Entra ID recognizes Alice’s session. After any required consent, it redirects her browser back to the storefront with a short-lived authorization code.', '1-0'],
-        ['Prove continuity', 'MSAL submits the code with the original verifier. Entra ID checks it against the challenge. This is Proof Key for Code Exchange (PKCE).', '0-1'],
-        ['Cache the access token', 'Entra ID returns the Orders API access token from Chapter 2. MSAL caches it so the storefront can reuse it when Alice refreshes the page.', '1-0'],
-      ],
-      question: 'Does the next call contact Entra ID?',
-      options: [
-        ['Usable cached token', 'No new token request', 'For a matching account, resource and scopes, MSAL can return a usable token from its cache.'],
-        ['Expired token', 'Renewal needed', 'MSAL tries silent renewal. If interaction is required, the app must prompt Alice again.'],
-      ],
-      takeaway: 'PKCE connects the start and end of a code exchange without embedding a permanent client secret in the browser. Token caching is a separate job.',
+      underTheHood: {
+        headline: ['Inside the', 'token exchange.'],
+        actors: [['Storefront', Laptop], ['Entra ID', 'shield']],
+        script: [
+          ['Send a challenge', 'When the storefront requested Orders.Read, the Microsoft Authentication Library (MSAL) created a temporary verifier and sent a challenge derived from it.', '0-1'],
+          ['Return a code', 'Entra ID recognized Alice’s session. After any required consent, it redirected her browser back to the storefront with a short-lived authorization code.', '1-0'],
+          ['Redeem the code', 'MSAL submitted the code with the original verifier. Entra ID checked it against the challenge. This is Proof Key for Code Exchange (PKCE).', '0-1'],
+          ['Cache the access token', 'Entra ID returned the same access token shown in the overview, with Orders.Read in its scope. MSAL cached it for later requests.', '1-0'],
+        ],
+        question: 'Does the next call contact Entra ID?',
+        options: [
+          ['Usable cached token', 'No new token request', 'For a matching account, resource and scopes, MSAL can return a usable token from its cache.'],
+          ['Expired token', 'Renewal needed', 'MSAL tries silent renewal. If interaction is required, the app must prompt Alice again.'],
+        ],
+        takeaway: 'PKCE connects the start and end of a code exchange without embedding a permanent client secret in the browser. Token caching is a separate job.',
+      },
     },
   },
   {
@@ -152,7 +144,7 @@ export const chapters: Chapter[] = [
   {
     id: 'agents-mcp', title: 'AI agents & MCP', icon: Bot,
     pathLabel: 'AI agents',
-    story: 'The operations team asks its assistant to summarize the tracking deployment from Chapter 5. Like the Profile API, the tool makes a second call. This time the identity changes.',
+    story: 'The operations team asks its assistant to summarize the tracking deployment the monitor checked. Like the Profile API, the tool makes a second call. This time the identity changes.',
     bridge: 'Alice saw #1042 and her work address. Operations saw the deployment, not her order. Which identity did each API see?',
     text: 'Compare the assistant’s tool access with the server’s permission to read Azure.',
     anchor: '11-mcp-server-to-azure-resource-manager',

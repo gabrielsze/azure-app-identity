@@ -58,7 +58,7 @@ export function Preview() {
         </header>
         <article>
           <div className="lead">
-            <p className="kicker">Chapter 05 &nbsp; / &nbsp; Managed Identity</p>
+            <p className="kicker">Chapter 04 &nbsp; / &nbsp; Managed Identity</p>
             <h1>One app.<br className="break" /> <em>No secrets.</em></h1>
             <p className="subtitle">How does an app in Azure prove who it is without storing a password?</p>
           </div>
@@ -74,11 +74,12 @@ type PlayerProps = {
   script: Step[]
   actors?: Actors
   diagram?: string
+  expanded?: boolean
   local?: boolean
   children?: ReactNode
 }
 
-export function Player({ chapter = 4, script, actors, diagram, local, children }: PlayerProps) {
+export function Player({ chapter = 3, script, actors, diagram, expanded = false, local, children }: PlayerProps) {
   const [view, setView] = useState(() => {
     try {
       const saved = localStorage.getItem('identity-lab-diagram')
@@ -87,7 +88,10 @@ export function Player({ chapter = 4, script, actors, diagram, local, children }
       return 'Architecture'
     }
   })
-  const [position, setStep] = useState(0)
+  const [overviewStep, setOverviewStep] = useState(0)
+  const [detailStep, setDetailStep] = useState(0)
+  const position = expanded ? detailStep : overviewStep
+  const setStep = expanded ? setDetailStep : setOverviewStep
   const step = Math.min(position, script.length - 1)
   const [playing, setPlaying] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -104,15 +108,16 @@ export function Player({ chapter = 4, script, actors, diagram, local, children }
   }
 
   useLayoutEffect(() => {
-    setStep(0)
+    setOverviewStep(0)
+    setDetailStep(0)
     setPlaying(false)
     setPaused(false)
   }, [chapter])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setPlaying(false)
     setPaused(false)
-  }, [local])
+  }, [local, expanded])
 
   useEffect(() => {
     if (!playing) return
@@ -121,7 +126,7 @@ export function Player({ chapter = 4, script, actors, diagram, local, children }
       else setStep(step + 1)
     }, 5500)
     return () => clearTimeout(timer)
-  }, [step, playing, last, chapter])
+  }, [step, playing, last, chapter, setStep])
 
   function seek(index: number) {
     setPlaying(false)

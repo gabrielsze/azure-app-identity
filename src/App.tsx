@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Moon, Sun } from 'lucide-react'
-import { chapters } from './chapters'
+import { chapters, type Lesson } from './chapters'
 import { Architecture } from './Architecture'
 import { Player, MonitorExperiment, localSteps, steps } from './Walkthrough'
 
@@ -11,8 +11,9 @@ const exampleClaims = [
   { iss: 'demo-tenant', aud: 'orders-api', oid: 'alice', azp: 'storefront-client', scp: 'Orders.Read' },
 ]
 
-function ChapterPage({ index }: { index: number }) {
-  const { title, story, bridge, lesson, id } = chapters[index]
+function ChapterPage({ index, expanded }: { index: number; expanded: boolean }) {
+  const { title, story, bridge, lesson: overview, id } = chapters[index]
+  const lesson = expanded ? overview?.underTheHood : overview
   const [laptop, setLaptop] = useState(false)
   const local = !lesson && laptop
   const previous = chapters[index - 1]
@@ -35,10 +36,23 @@ function ChapterPage({ index }: { index: number }) {
           <p className="kicker">Chapter {index + 1} of {chapters.length} &nbsp; / &nbsp; {title}</p>
           <h1>{headline[0]} <em>{headline[1]}</em></h1>
         </div>
-        <p>{story}</p>
+        <div className="context">
+          <p>{expanded ? 'A closer look at steps 1 and 2: this is how the storefront obtained the Orders.Read token for #1042, not a second request.' : story}</p>
+          {overview?.underTheHood && (
+            <a className="link mt-2" href={expanded ? '#tokens' : '#oauth-pkce'} aria-expanded={expanded} aria-controls="token-exchange">
+              {expanded ? 'Back to token overview' : 'Under the hood: OAuth & PKCE'}
+              <ChevronDown size={16} className={expanded ? 'rotate-180' : ''} />
+            </a>
+          )}
+        </div>
       </div>
-      <Player chapter={index} actors={lesson?.actors} local={local} script={lesson?.script ?? (local ? localSteps : steps)}>
-        {lesson ? <Experiment key={id} index={index} /> : <MonitorExperiment local={local} setLocal={setLaptop} />}
+      <Player chapter={index} expanded={expanded} actors={lesson?.actors} local={local} script={lesson?.script ?? (local ? localSteps : steps)}>
+        {overview ? <div key={id}>
+          <div hidden={expanded}><Experiment lesson={overview} claims={id === 'tokens'} /></div>
+          {overview.underTheHood && <div id="token-exchange" hidden={!expanded}>
+            <Experiment lesson={overview.underTheHood} />
+          </div>}
+        </div> : <MonitorExperiment local={local} setLocal={setLaptop} />}
       </Player>
       <div className="chapter-links">
         <a className="link" href={previous ? `#${previous.id}` : '#chapters'}>
@@ -53,20 +67,19 @@ function ChapterPage({ index }: { index: number }) {
   )
 }
 
-function Experiment({ index }: { index: number }) {
+function Experiment({ lesson, claims = false }: { lesson: Lesson; claims?: boolean }) {
   const [choice, setChoice] = useState(0)
-  const { id, lesson } = chapters[index]
-  if (!lesson) return null
+  const questionId = claims ? 'token-question' : 'question'
   return (
     <section className="experiment">
       <p className="kicker">Try it &middot; Simulation</p>
-      <h2 id="question">{lesson.question}</h2>
-      <div className="switcher" role="group" aria-labelledby="question">
+      <h2 id={questionId}>{lesson.question}</h2>
+      <div className="switcher" role="group" aria-labelledby={questionId}>
         {lesson.options.map(([label], i) => (
           <button key={label} aria-pressed={choice === i} onClick={() => setChoice(i)}>{label}</button>
         ))}
       </div>
-      {id === 'tokens' && <dl className="claims" aria-label="Fictional claims">
+      {claims && <dl className="claims" aria-label="Fictional claims">
         {Object.entries(exampleClaims[choice]).map(([claim, value]) => (
           <div key={claim}><dt>{claim}</dt><dd>{value}</dd></div>
         ))}
@@ -96,7 +109,7 @@ function Home() {
         )}
       </article>
       <section id="chapters" tabIndex={-1}>
-        <h2>One storefront, seven chapters</h2>
+        <h2>One storefront, six chapters</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {chapters.map(({ id, icon: Icon, title, text }, i) => (
             <a key={id} className="chapter" href={`#${id}`}>
@@ -119,8 +132,10 @@ function Home() {
 
 export function App() {
   const [hash, setHash] = useState(location.hash)
-  const index = chapters.findIndex(chapter => hash === `#${chapter.id}`)
+  const expanded = hash === '#oauth-pkce'
+  const index = chapters.findIndex(chapter => (expanded ? '#tokens' : hash) === `#${chapter.id}`)
   const chapter = chapters[index]
+  const topic = expanded ? 'OAuth & PKCE' : chapter?.title
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem('identity-lab-theme') === 'dark'
@@ -136,11 +151,11 @@ export function App() {
   }, [])
 
   useLayoutEffect(() => {
-    document.title = chapter ? `${chapter.title} — Identity Lab` : 'Identity Lab — Microsoft Entra ID'
+    document.title = topic ? `${topic} — Identity Lab` : 'Identity Lab — Microsoft Entra ID'
     const target = document.getElementById(hash === '#chapters' ? 'chapters' : 'top')
     target?.focus({ preventScroll: true })
     target?.scrollIntoView()
-  }, [hash, chapter])
+  }, [hash, topic])
 
   function toggleTheme() {
     setDark(!dark)
@@ -167,11 +182,11 @@ export function App() {
           </button>
         </nav>
       </header>
-      <main id="top" tabIndex={-1}>{chapter ? <ChapterPage index={index} /> : <Home />}</main>
+      <main id="top" tabIndex={-1}>{chapter ? <ChapterPage index={index} expanded={expanded} /> : <Home />}</main>
       <footer className="flex flex-wrap justify-between gap-3">
         <span>Identity Lab &middot; An independent learning project</span>
-        <a className="link" href={chapter ? `${notes}#${chapter.anchor}` : notes}>
-          {chapter ? `${chapter.title} notes` : 'Full study guide'} <ArrowUpRight size={15} />
+        <a className="link" href={chapter ? `${notes}#${expanded ? '7-what-is-pkce' : chapter.anchor}` : notes}>
+          {topic ? `${topic} notes` : 'Full study guide'} <ArrowUpRight size={15} />
         </a>
       </footer>
     </div>

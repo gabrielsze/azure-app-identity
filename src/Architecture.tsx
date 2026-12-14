@@ -21,7 +21,6 @@ type Service = keyof typeof services
 const participants: Service[][] = [
   ['store', 'entra'],
   ['store', 'entra', 'orders'],
-  ['store', 'entra'],
   ['store', 'gateway', 'orders'],
   ['monitor', 'entra', 'arm'],
   ['store', 'profile', 'graph'],
