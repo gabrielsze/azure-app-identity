@@ -15,6 +15,17 @@ These are my study notes on Microsoft Entra ID and application identity. They fo
 | When does the backend act as the user? | [On-Behalf-Of vs managed identity](notes.md#obo-vs-managed-identity) |
 | Why might a valid token still result in denied access? | [API permissions vs Azure RBAC](notes.md#13-api-permissions-vs-azure-rbac) |
 
+## Run Identity Lab locally
+
+Use Node.js 24 LTS and npm. From the repository root:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The site uses the `/azure-app-identity/` base path. Run `npm run build` to type-check and build the static site in `dist/`.
+
 ## Planned playground
 
 The next step is a browser-based simulation where you can switch between a managed identity and delegated user access, change permissions, and see which identity Azure evaluates. No real tokens or Azure subscription will be needed.
