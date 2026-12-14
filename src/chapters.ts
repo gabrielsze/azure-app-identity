@@ -13,6 +13,9 @@ type Lesson = {
 export type Chapter = {
   id: string
   title: string
+  pathLabel: string
+  story: string
+  bridge: string
   icon: LucideIcon
   text: string
   anchor: string
@@ -22,6 +25,9 @@ export type Chapter = {
 export const chapters: Chapter[] = [
   {
     id: 'fundamentals', title: 'Identity fundamentals', icon: Fingerprint,
+    pathLabel: 'Sign-in',
+    story: 'Alice signs in to check an order. The store knows who she is, but should it show her every order?',
+    bridge: 'How does the storefront tell the Orders API who Alice is?',
     text: 'How is proving who you are different from getting access?',
     anchor: '1-the-big-picture',
     lesson: {
@@ -42,6 +48,9 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'tokens', title: 'Inside a token', icon: Ticket,
+    pathLabel: 'Tokens',
+    story: 'Alice is signed in. The storefront needs her name for the welcome screen and permission to request her order. Those are different jobs.',
+    bridge: 'How does a browser get these tokens without a permanent secret?',
     text: 'See who issued a token and which API it belongs to.',
     anchor: '3-id-token-vs-access-token',
     lesson: {
@@ -62,6 +71,9 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'oauth-pkce', title: 'OAuth & PKCE', icon: KeyRound,
+    pathLabel: 'OAuth & PKCE',
+    story: 'Rewind to Alice’s first visit. Before the storefront can use either token, the browser has to finish the sign-in exchange.',
+    bridge: 'Where does the access token go when Alice opens an order?',
     text: 'Follow a browser sign-in from the first redirect to a cached token.',
     anchor: '7-what-is-pkce',
     lesson: {
@@ -84,6 +96,9 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'protecting-apis', title: 'Protecting APIs', icon: ShieldCheck,
+    pathLabel: 'API checks',
+    story: 'Alice opens her order. The browser now has an access token, but the request must pass both the store’s gateway and the Orders API.',
+    bridge: 'What if the store needs to call Azure without Alice?',
     text: 'What does a gateway check, and what must the backend still decide?',
     anchor: '8-apim-and-entra-token-validation',
     lesson: {
@@ -106,11 +121,17 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'managed-identity', title: 'Managed Identity', icon: Cloud,
+    pathLabel: 'App identity',
+    story: 'Behind the storefront, a monitoring app reads the store’s Azure resource group even when Alice is offline. It needs an identity of its own.',
+    bridge: 'What changes when an API needs to act for Alice instead?',
     text: 'Compare a developer with a cloud app to see whose permissions count.',
     anchor: '9-managed-identity',
   },
   {
     id: 'on-behalf-of', title: 'On-Behalf-Of', icon: Route,
+    pathLabel: 'Delegation',
+    story: 'Alice opens her profile. Unlike the monitoring app, the store’s Profile API needs to call Microsoft Graph as Alice, not as itself.',
+    bridge: 'Can a single tool call involve both a caller and a workload?',
     text: 'How can one API call another on behalf of a signed-in user?',
     anchor: '12-on-behalf-of-obo-flow',
     lesson: {
@@ -132,6 +153,9 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'agents-mcp', title: 'AI agents & MCP', icon: Bot,
+    pathLabel: 'AI agents',
+    story: 'The store’s operations team asks its AI assistant for a resource summary. The tool must authorize the caller, then read Azure as a workload.',
+    bridge: 'From Alice’s order to the assistant, ask at each hop: who is calling, which API receives the token, and whose permissions count?',
     text: 'Trace the two tokens behind a single request to an MCP server.',
     anchor: '11-mcp-server-to-azure-resource-manager',
     lesson: {

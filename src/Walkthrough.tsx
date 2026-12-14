@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import { Flow, type Actor, type Step } from './Flow'
 
@@ -55,7 +55,14 @@ export function Preview() {
           </div>
           <span>Microsoft Entra ID</span>
         </header>
-        <Walkthrough diagram={diagram} preview />
+        <article>
+          <div className="lead">
+            <p className="kicker">Chapter 05 &nbsp; / &nbsp; Managed Identity</p>
+            <h1>One app.<br className="break" /> <em>No secrets.</em></h1>
+            <p className="subtitle">How does an app in Azure prove who it is without storing a password?</p>
+          </div>
+          <Player diagram={diagram} script={steps} />
+        </article>
       </main>
     </div>
   )
@@ -66,9 +73,10 @@ type PlayerProps = {
   actors?: [Actor, Actor, Actor]
   diagram?: string
   local?: boolean
+  children?: ReactNode
 }
 
-export function Player({ script, actors, diagram, local }: PlayerProps) {
+export function Player({ script, actors, diagram, local, children }: PlayerProps) {
   const [view, setView] = useState(() => {
     try {
       return localStorage.getItem('identity-lab-diagram') === 'Sequence' ? 'Sequence' : 'Wave'
@@ -111,65 +119,66 @@ export function Player({ script, actors, diagram, local }: PlayerProps) {
     setStep(index)
   }
 
+  const visual = (
+    <div className={`visual ${paused ? 'paused' : ''}`}>
+      <Flow key={String(local)} diagram={diagram ?? view} step={step} local={local} actors={actors} script={script} onSeek={seek} />
+    </div>
+  )
+  const explanation = (
+    <div aria-live="polite" className="explanation">
+      <h2><span>0{step + 1} / 0{script.length}</span>{title}</h2>
+      <p>{text}</p>
+    </div>
+  )
+  const controls = (
+    <div className="controls flex items-center gap-2">
+      <button aria-label="Previous step" disabled={!step} onClick={() => seek(step - 1)}><ChevronLeft /></button>
+      <button className="play" aria-label={playing ? 'Pause' : last ? 'Replay' : 'Play'} onClick={() => {
+        if (last && !playing) setStep(0)
+        setPaused(playing)
+        setPlaying(!playing)
+      }}>
+        {playing ? <Pause /> : last ? <RotateCcw /> : <Play fill="currentColor" />}
+      </button>
+      <button aria-label="Next step" disabled={last} onClick={() => seek(step + 1)}><ChevronRight /></button>
+    </div>
+  )
+  if (diagram) return <>{visual}<section className="player">{explanation}{controls}</section></>
+
   return (
-    <>
-      {!diagram && (
-        <div className="flex justify-center">
-          <div className="switcher" role="group" aria-label="Diagram view">
-            {['Wave', 'Sequence'].map(name => (
-              <button key={name} aria-pressed={view === name} onClick={() => changeView(name)}>{name}</button>
-            ))}
-          </div>
+    <div className="workspace">
+      <section className="stage" aria-label="Interactive diagram">
+        <div className="switcher" role="group" aria-label="Diagram view">
+          {['Wave', 'Sequence'].map(name => (
+            <button key={name} aria-pressed={view === name} onClick={() => changeView(name)}>{name}</button>
+          ))}
         </div>
-      )}
-      <div className={`visual ${paused ? 'paused' : ''}`}>
-        <Flow key={String(local)} diagram={diagram ?? view} step={step} local={local} actors={actors} script={script} onSeek={seek} />
-      </div>
-      <section className="player" aria-label="Simulation steps">
-        <div aria-live="polite">
-          <h2><span>0{step + 1} / 0{script.length}</span>{title}</h2>
-          <p>{text}</p>
-        </div>
-        <div className="controls flex items-center gap-2">
-          <button aria-label="Previous step" disabled={!step} onClick={() => seek(step - 1)}><ChevronLeft /></button>
-          <button className="play" aria-label={playing ? 'Pause' : last ? 'Replay' : 'Play'} onClick={() => {
-            if (last && !playing) setStep(0)
-            setPaused(playing)
-            setPlaying(!playing)
-          }}>
-            {playing ? <Pause /> : last ? <RotateCcw /> : <Play fill="currentColor" />}
-          </button>
-          <button aria-label="Next step" disabled={last} onClick={() => seek(step + 1)}><ChevronRight /></button>
-        </div>
+        {visual}
+        {controls}
       </section>
-    </>
+      <div className="inspector">
+        {explanation}
+        {children}
+      </div>
+    </div>
   )
 }
 
-export function Walkthrough({ diagram, preview = false }: { diagram?: string; preview?: boolean }) {
+export function Walkthrough() {
   const [local, setLocal] = useState(false)
   const [reader, setReader] = useState(false)
 
   return (
-    <article>
-      <div className="lead">
-        <p className="kicker">Chapter 05 &nbsp; / &nbsp; Managed Identity</p>
-        <h1>One app.<br className="break" /> <em>No secrets.</em></h1>
-        <p className="subtitle">How does an app in Azure prove who it is without storing a password?</p>
-        {!preview && (
+    <Player local={local} script={local ? localSteps : steps}>
+        <section className="experiment">
+          <p className="kicker">Try it &middot; Simulation</p>
+          <h2>Whose permissions count?</h2>
+          <p>Your developer account has Reader. Compare it with the monitoring app in Azure.</p>
           <div className="switcher" role="group" aria-label="Environment">
             {['In Azure', 'On your laptop'].map((label, index) => (
               <button key={label} aria-pressed={local === Boolean(index)} onClick={() => setLocal(Boolean(index))}>{label}</button>
             ))}
           </div>
-        )}
-      </div>
-      <Player diagram={diagram} local={local} script={local ? localSteps : steps} />
-      {!preview && (
-        <section className="experiment">
-          <p className="kicker">Try it &middot; Simulation</p>
-          <h2>Whose permissions count?</h2>
-          <p>You have Reader access to the demo resource group. The app starts with no access. Change its role, then switch environments above to compare the same read.</p>
           <label className="flex items-center justify-between gap-4">
             Reader for the app’s managed identity
             <input type="checkbox" role="switch" checked={reader} onChange={event => setReader(event.target.checked)} />
@@ -188,7 +197,6 @@ export function Walkthrough({ diagram, preview = false }: { diagram?: string; pr
             <pre><code>{local ? 'const credential = new AzureCliCredential()' : 'const credential = new ManagedIdentityCredential()'}</code></pre>
           </details>
         </section>
-      )}
-    </article>
+    </Player>
   )
 }

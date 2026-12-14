@@ -13,19 +13,31 @@ const exampleClaims = [
 
 function ChapterPage({ index }: { index: number }) {
   const [choice, setChoice] = useState(0)
-  const { title, text, lesson, id } = chapters[index]
+  const { title, story, bridge, lesson, id } = chapters[index]
   const previous = chapters[index - 1]
   const next = chapters[index + 1]
+  const headline = lesson?.headline ?? ['One app.', 'No secrets.']
   return (
-    <>
+    <article className="lesson">
+      <ol className="path" aria-label="Chapter path">
+        {chapters.map((chapter, i) => (
+          <li key={chapter.id}>
+            <a href={`#${chapter.id}`} aria-label={`${i + 1}. ${chapter.title}`} title={chapter.title}
+              aria-current={i === index ? 'page' : undefined}>
+              <span>{i + 1}</span><b>{chapter.pathLabel}</b>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div className="story">
+        <div>
+          <p className="kicker">Chapter {index + 1} of {chapters.length} &nbsp; / &nbsp; {title}</p>
+          <h1>{headline[0]} <em>{headline[1]}</em></h1>
+        </div>
+        <p>{story}</p>
+      </div>
       {lesson ? (
-        <article>
-          <div className="lead">
-            <p className="kicker">Chapter 0{index + 1} &nbsp; / &nbsp; {title}</p>
-            <h1>{lesson.headline[0]} <em>{lesson.headline[1]}</em></h1>
-            <p className="subtitle">{text}</p>
-          </div>
-          <Player actors={lesson.actors} script={lesson.script} />
+        <Player actors={lesson.actors} script={lesson.script}>
           <section className="experiment">
             <p className="kicker">Try it &middot; Simulation</p>
             <h2 id="question">{lesson.question}</h2>
@@ -34,26 +46,29 @@ function ChapterPage({ index }: { index: number }) {
                 <button key={label} aria-pressed={choice === i} onClick={() => setChoice(i)}>{label}</button>
               ))}
             </div>
-            {id === 'tokens' && (
-              <pre aria-label="Fictional claims"><code>{JSON.stringify(exampleClaims[choice], null, 2)}</code></pre>
-            )}
+            {id === 'tokens' && <dl className="claims" aria-label="Fictional claims">
+              {Object.entries(exampleClaims[choice]).map(([claim, value]) => (
+                <div key={claim}><dt>{claim}</dt><dd>{value}</dd></div>
+              ))}
+            </dl>}
             <p role="status"><strong>{lesson.options[choice][1]}</strong> &mdash; {lesson.options[choice][2]}</p>
             <details>
               <summary>What to remember</summary>
               <p>{lesson.takeaway}</p>
             </details>
           </section>
-        </article>
+        </Player>
       ) : <Walkthrough />}
       <div className="chapter-links">
         <a className="link" href={previous ? `#${previous.id}` : '#chapters'}>
           <ArrowLeft size={16} />{previous?.title ?? 'All chapters'}
         </a>
-        <a className="link" href={next ? `#${next.id}` : '#chapters'}>
-          {next?.title ?? 'All chapters'}<ArrowRight size={16} />
+        <p>{bridge}</p>
+        <a className="primary" href={next ? `#${next.id}` : '#chapters'}>
+          {next ? `Next: ${next.title}` : 'Review chapters'}<ArrowRight size={16} />
         </a>
       </div>
-    </>
+    </article>
   )
 }
 
@@ -63,15 +78,15 @@ function Home() {
       <article className="lead">
         <p className="kicker">Microsoft Entra ID</p>
         <h1>Identity, <em>explained.</em></h1>
-        <p className="subtitle">Follow an app’s request through Azure. See who gets a token and who gets access.</p>
+        <p className="subtitle">Follow Alice through an online store, from her first sign-in to the APIs and AI tools that keep the store running.</p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           <a className="primary" href="#fundamentals">Start walkthrough <ArrowRight size={17} /></a>
           <a className="link" href="#chapters">All chapters <ChevronDown size={16} /></a>
         </div>
-        <div className="visual"><Flow step={0} /></div>
+        <div className="visual"><Flow step={0} actors={chapters[0].lesson?.actors} /></div>
       </article>
       <section id="chapters" tabIndex={-1}>
-        <h2>Explore the chapters</h2>
+        <h2>One storefront, seven chapters</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {chapters.map(({ id, icon: Icon, title, text }, i) => (
             <a key={id} className="chapter" href={`#${id}`}>
