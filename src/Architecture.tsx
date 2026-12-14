@@ -23,7 +23,7 @@ const participants: Service[][] = [
   ['store', 'entra', 'orders'],
   ['store', 'gateway', 'orders'],
   ['orders', 'entra', 'sql'],
-  ['store', 'profile', 'graph'],
+  ['store', 'profile', 'entra', 'graph'],
   ['agent', 'mcp', 'arm'],
 ]
 
@@ -31,7 +31,7 @@ const edges: [Service, Service][] = [
   ['alice', 'store'], ['store', 'entra'], ['store', 'orders'],
   ['store', 'gateway'], ['gateway', 'orders'],
   ['orders', 'entra'], ['orders', 'sql'],
-  ['store', 'profile'], ['profile', 'graph'],
+  ['store', 'profile'], ['profile', 'entra'], ['profile', 'graph'],
   ['agent', 'mcp'], ['mcp', 'arm'],
 ]
 

@@ -94,22 +94,10 @@ em { font-style: normal; color: var(--accent); }
 .lanes b { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; font-weight: 550; }
 .messages {
   display: grid;
-  position: relative;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin-top: 10px;
   padding-bottom: 16px;
-  background: linear-gradient(var(--edge), var(--edge)) center / 1px 100% no-repeat;
+  background: linear-gradient(to right, transparent calc(50% - .5px), var(--edge) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)) repeat-x;
 }
-.messages::before, .messages::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 16.6667%;
-  border-left: 1px solid var(--edge);
-}
-.messages::after { left: 83.3333%; }
-.pair .messages { grid-template-columns: repeat(4, minmax(0, 1fr)); background: none; }
-.pair .messages::before { left: 25%; }
-.pair .messages::after { left: 75%; }
 .arrow { position: relative; min-height: 54px; padding: 12px 4px 7px; border-bottom: 1px solid; color: var(--secondary); line-height: 1.25; overflow-wrap: anywhere; }
 .arrow span { background: var(--surface); border-radius: 5px; }
 .arrow::after { content: ''; position: absolute; right: 0; bottom: -5px; width: 9px; height: 9px; border-top: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg); }

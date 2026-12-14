@@ -30,10 +30,12 @@ export const connections = {
   '0-2': [0, 2, 2],
   '1-2': [1, 2, 3],
   '2-1': [2, 1, 4],
+  '1-3': [1, 3, 5],
+  '3-1': [3, 1, 6],
 } as const
 export type Step = [title: string, text: string, connection: keyof typeof connections]
 export type Actor = [label: string, icon: LucideIcon | 'shield']
-export type Actors = [Actor, Actor] | [Actor, Actor, Actor]
+export type Actors = [Actor, Actor] | [Actor, Actor, Actor] | [Actor, Actor, Actor, Actor]
 type FlowProps = {
   step: number
   diagram: string
@@ -51,9 +53,12 @@ export function Flow({ step, diagram, local = false, actors, script, onSeek }: F
   const nodes = participants.map(([label]) => label)
   if (diagram === 'Sequence') {
     return (
-      <div className={`sequence ${nodes.length === 2 ? 'pair' : ''}`} role="group" aria-label="Request sequence">
+      <div className="sequence" role="group" aria-label="Request sequence">
         <div className="lanes">{nodes.map(label => <b key={label}>{label}</b>)}</div>
-        <div className="messages">
+        <div className="messages" style={{
+          gridTemplateColumns: `repeat(${nodes.length * 2}, minmax(0, 1fr))`,
+          backgroundSize: `${100 / nodes.length}% 100%`,
+        }}>
           {script.map(([label, , connection], i) => {
             const [source, target] = connections[connection]
             return (

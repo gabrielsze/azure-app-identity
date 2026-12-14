@@ -124,11 +124,13 @@ export const chapters: Chapter[] = [
     anchor: '12-on-behalf-of-obo-flow',
     lesson: {
       headline: ['A new token.', 'The same user.'],
-      actors: [['Storefront', Laptop], ['Profile API', Server], ['Microsoft Graph', Globe]],
+      actors: [['Storefront', Laptop], ['Profile API', Server], ['Entra ID', 'shield'], ['Microsoft Graph', Globe]],
       script: [
-        ['Call the Profile API', 'The storefront obtains a separate delegated token (A) for the Profile API. The token for the Orders API cannot be reused here.', '0-1'],
-        ['Call Graph with token B', 'The Profile API validates A and authenticates to Entra ID. In the On-Behalf-Of exchange, it uses A to obtain a delegated Graph token (B) and calls /me.', '1-2'],
-        ['Read Alice’s address', 'Graph sees Alice’s delegated context and the granted User.Read permission. Her profile includes a work email address. An app-only token cannot call /me.', '2-1'],
+        ['Send token A', 'The storefront calls the Profile API with Alice’s delegated access token for that API. The Orders API token cannot be reused here.', '0-1'],
+        ['Request token B', 'The Profile API validates token A, then authenticates itself to Entra ID. It presents token A as proof of Alice’s delegated context and requests access to Microsoft Graph.', '1-2'],
+        ['Issue token B', 'Entra ID verifies the Profile API’s credentials and token A. It returns a new access token for Microsoft Graph with Alice’s delegated User.Read permission.', '2-1'],
+        ['Call Graph with token B', 'The Profile API sends token B to Microsoft Graph to call /me. Token A stays out of this request because its audience is the Profile API.', '1-3'],
+        ['Read Alice’s address', 'Graph sees Alice’s delegated context and the granted User.Read permission. Her profile includes a work email address. An app-only token cannot call /me.', '3-1'],
         ['Suggest the address', 'The Profile API returns the address for Alice to confirm for #1042. The Graph token stays on the server. Looking up an address does not send an email.', '1-0'],
       ],
       question: 'What changes between the two calls?',
