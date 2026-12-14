@@ -1,0 +1,148 @@
+import { useEffect, useState } from 'react'
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
+import { Flow } from './Flow'
+
+const themes = [
+  { name: 'Air', diagram: 'Wave' },
+  { name: 'Midnight', diagram: 'Orbit' },
+  { name: 'Paper', diagram: 'Sequence' },
+]
+const steps = [
+  ['Request a token', 'The container app uses its managed identity to ask for a token for Azure Resource Manager.'],
+  ['Receive the token', 'Microsoft Entra ID issues a token for the app. Azure manages the credentials behind it.'],
+  ['Read a resource group', 'The app sends the token to Resource Manager. Azure checks the app’s role assignments, not the developer’s.'],
+]
+const localSteps = [
+  ['Request a token', 'On your laptop, the app uses your signed-in Azure CLI account to request a token for Azure Resource Manager.'],
+  ['Receive the token', 'The CLI returns a token representing you, the developer. The container app’s managed identity is not involved.'],
+  ['Read a resource group', 'Resource Manager checks your permissions. A successful local read tells you nothing about the deployed app’s access.'],
+]
+
+export function Preview() {
+  const params = new URLSearchParams(location.search)
+  const [theme, setTheme] = useState(themes.find(t => t.name === params.get('theme')) ?? themes[0])
+  const [diagram, setDiagram] = useState(themes.find(t => t.diagram === params.get('diagram'))?.diagram ?? theme.diagram)
+
+  useEffect(() => {
+    history.replaceState(null, '', `?theme=${theme.name}&diagram=${diagram}`)
+  }, [theme, diagram])
+
+  return (
+    <div className={theme.name}>
+      <aside className="review flex flex-wrap items-center justify-center" aria-label="Design preview controls">
+        <strong className="hidden md:block">Design preview</strong>
+        <div className="options flex" role="group" aria-label="Style presets">
+          {themes.map((option, i) => (
+            <button key={option.name} aria-pressed={theme === option} onClick={() => {
+              setTheme(option)
+              setDiagram(option.diagram)
+            }}>
+              <span>{'ABC'[i]}</span> {option.name}
+            </button>
+          ))}
+        </div>
+        <label>Diagram
+          <select value={diagram} onChange={event => setDiagram(event.target.value)}>
+            {themes.map(t => <option key={t.diagram}>{t.diagram}</option>)}
+          </select>
+        </label>
+      </aside>
+      <main>
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <img src={`${import.meta.env.BASE_URL}mark.svg`} width="30" height="30" alt="" />
+            Identity Lab
+          </div>
+          <span>Microsoft Entra ID</span>
+        </header>
+        <Walkthrough diagram={diagram} preview />
+      </main>
+    </div>
+  )
+}
+
+export function Walkthrough({ diagram = 'Wave', preview = false }: { diagram?: string; preview?: boolean }) {
+  const [step, setStep] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [local, setLocal] = useState(false)
+  const [reader, setReader] = useState(false)
+  const script = local ? localSteps : steps
+  const last = step === script.length - 1
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = setTimeout(() => {
+      if (last) setPlaying(false)
+      else setStep(step + 1)
+    }, 5500)
+    return () => clearTimeout(timer)
+  }, [step, playing, last])
+
+  function seek(index: number) {
+    setPlaying(false)
+    setStep(index)
+  }
+
+  return (
+    <article>
+      <div className="lead">
+        <p className="kicker">Chapter 05 &nbsp; / &nbsp; Managed Identity</p>
+        <h1>One app.<br className="break" /> <em>No secrets.</em></h1>
+        <p className="subtitle">How does an app in Azure prove who it is without storing a password?</p>
+        {!preview && (
+          <div className="switcher" role="group" aria-label="Environment">
+            {['In Azure', 'On your laptop'].map((label, index) => (
+              <button key={label} aria-pressed={local === Boolean(index)} onClick={() => {
+                setLocal(Boolean(index))
+                setPlaying(false)
+              }}>{label}</button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="visual">
+        <Flow key={String(local)} diagram={diagram} step={step} local={local} />
+      </div>
+      <section className="player" aria-label="Managed identity simulation">
+        <div aria-live="polite">
+          <h2><span>0{step + 1} / 03</span>{script[step][0]}</h2>
+          <p>{script[step][1]}</p>
+        </div>
+        <div className="controls flex items-center gap-2">
+          <button aria-label="Previous step" disabled={!step} onClick={() => seek(step - 1)}><ChevronLeft /></button>
+          <button className="play" aria-label={playing ? 'Pause' : last ? 'Replay' : 'Play'} onClick={() => {
+            if (last && !playing) setStep(0)
+            setPlaying(!playing)
+          }}>
+            {playing ? <Pause /> : last ? <RotateCcw /> : <Play fill="currentColor" />}
+          </button>
+          <button aria-label="Next step" disabled={last} onClick={() => seek(step + 1)}><ChevronRight /></button>
+        </div>
+      </section>
+      {!preview && (
+        <section className="experiment">
+          <p className="kicker">Try it &middot; Simulation</p>
+          <h2>Whose permissions count?</h2>
+          <p>You have Reader access to the demo resource group. The app starts with no access. Change its role, then switch environments above to compare the same read.</p>
+          <label className="flex items-center justify-between gap-4">
+            Reader for the app’s managed identity
+            <input type="checkbox" role="switch" checked={reader} onChange={event => setReader(event.target.checked)} />
+          </label>
+          <p role="status"><strong>{local || reader ? 'Read allowed' : 'Read denied'}</strong> &mdash; {local
+            ? 'The local app uses your developer account, which has Reader.'
+            : reader ? 'The managed identity now has Reader on this resource group.'
+            : 'The token is valid, but the managed identity has no read permission.'}</p>
+          <details>
+            <summary>What happens behind the scenes?</summary>
+            <p>In Azure, the Container Apps identity service obtains a token from Entra ID for the app’s system-assigned identity. The app gets a token, not the underlying credentials. On your laptop, this example explicitly uses the signed-in Azure CLI account instead.</p>
+          </details>
+          <details>
+            <summary>Which credential does the code use?</summary>
+            <p>In a Node.js app using <code>@azure/identity</code>, choose the credential for the environment. Pass it to the Azure client that reads the resource group.</p>
+            <pre><code>{local ? 'const credential = new AzureCliCredential()' : 'const credential = new ManagedIdentityCredential()'}</code></pre>
+          </details>
+        </section>
+      )}
+    </article>
+  )
+}

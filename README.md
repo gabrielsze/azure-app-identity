@@ -26,6 +26,6 @@ npm run dev
 
 Open the local URL printed by Vite. The site uses the `/azure-app-identity/` base path. Run `npm run build` to type-check and build the static site in `dist/`.
 
-## Planned playground
+## Managed Identity walkthrough
 
-The next step is a browser-based simulation where you can switch between a managed identity and delegated user access, change permissions, and see which identity Azure evaluates. No real tokens or Azure subscription will be needed.
+Choose **Start walkthrough** or open Chapter 05. Compare a simulated Azure Container App with a local app using a developer’s Azure CLI account. Toggle Reader for the managed identity to see why a successful local read can fail in Azure. No sign-in, tokens or Azure subscription required.
