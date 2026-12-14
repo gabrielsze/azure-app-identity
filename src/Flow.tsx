@@ -25,7 +25,7 @@ function Shield() {
 const paths = ['M130 120H450', 'M450 120H130', 'M130 120C215 -26 685 -26 770 120', 'M450 120H770', 'M770 120H450']
 const orbits = ['M150 270L320 92', 'M320 92L150 270', 'M150 270Q320 355 490 270']
 
-const connections = {
+export const connections = {
   '0-1': [0, 1, 0],
   '1-0': [1, 0, 1],
   '0-2': [0, 2, 2],

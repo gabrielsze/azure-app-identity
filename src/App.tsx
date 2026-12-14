@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Moon, Sun } from 'lucide-react'
 import { chapters } from './chapters'
 import { Flow } from './Flow'
-import { Player, Walkthrough } from './Walkthrough'
+import { Player, MonitorExperiment, localSteps, steps } from './Walkthrough'
 
 const repo = 'https://github.com/gabrielsze/azure-app-identity'
 const notes = `${repo}/blob/main/notes.md`
@@ -12,8 +12,9 @@ const exampleClaims = [
 ]
 
 function ChapterPage({ index }: { index: number }) {
-  const [choice, setChoice] = useState(0)
   const { title, story, bridge, lesson, id } = chapters[index]
+  const [laptop, setLaptop] = useState(false)
+  const local = !lesson && laptop
   const previous = chapters[index - 1]
   const next = chapters[index + 1]
   const headline = lesson?.headline ?? ['One app.', 'No secrets.']
@@ -36,29 +37,9 @@ function ChapterPage({ index }: { index: number }) {
         </div>
         <p>{story}</p>
       </div>
-      {lesson ? (
-        <Player actors={lesson.actors} script={lesson.script}>
-          <section className="experiment">
-            <p className="kicker">Try it &middot; Simulation</p>
-            <h2 id="question">{lesson.question}</h2>
-            <div className="switcher" role="group" aria-labelledby="question">
-              {lesson.options.map(([label], i) => (
-                <button key={label} aria-pressed={choice === i} onClick={() => setChoice(i)}>{label}</button>
-              ))}
-            </div>
-            {id === 'tokens' && <dl className="claims" aria-label="Fictional claims">
-              {Object.entries(exampleClaims[choice]).map(([claim, value]) => (
-                <div key={claim}><dt>{claim}</dt><dd>{value}</dd></div>
-              ))}
-            </dl>}
-            <p role="status"><strong>{lesson.options[choice][1]}</strong> &mdash; {lesson.options[choice][2]}</p>
-            <details>
-              <summary>What to remember</summary>
-              <p>{lesson.takeaway}</p>
-            </details>
-          </section>
-        </Player>
-      ) : <Walkthrough />}
+      <Player chapter={index} actors={lesson?.actors} local={local} script={lesson?.script ?? (local ? localSteps : steps)}>
+        {lesson ? <Experiment key={id} index={index} /> : <MonitorExperiment local={local} setLocal={setLaptop} />}
+      </Player>
       <div className="chapter-links">
         <a className="link" href={previous ? `#${previous.id}` : '#chapters'}>
           <ArrowLeft size={16} />{previous?.title ?? 'All chapters'}
@@ -69,6 +50,33 @@ function ChapterPage({ index }: { index: number }) {
         </a>
       </div>
     </article>
+  )
+}
+
+function Experiment({ index }: { index: number }) {
+  const [choice, setChoice] = useState(0)
+  const { id, lesson } = chapters[index]
+  if (!lesson) return null
+  return (
+    <section className="experiment">
+      <p className="kicker">Try it &middot; Simulation</p>
+      <h2 id="question">{lesson.question}</h2>
+      <div className="switcher" role="group" aria-labelledby="question">
+        {lesson.options.map(([label], i) => (
+          <button key={label} aria-pressed={choice === i} onClick={() => setChoice(i)}>{label}</button>
+        ))}
+      </div>
+      {id === 'tokens' && <dl className="claims" aria-label="Fictional claims">
+        {Object.entries(exampleClaims[choice]).map(([claim, value]) => (
+          <div key={claim}><dt>{claim}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>}
+      <p role="status"><strong>{lesson.options[choice][1]}</strong> &mdash; {lesson.options[choice][2]}</p>
+      <details>
+        <summary>What to remember</summary>
+        <p>{lesson.takeaway}</p>
+      </details>
+    </section>
   )
 }
 
@@ -157,7 +165,7 @@ export function App() {
           </button>
         </nav>
       </header>
-      <main id="top" tabIndex={-1}>{chapter ? <ChapterPage key={chapter.id} index={index} /> : <Home />}</main>
+      <main id="top" tabIndex={-1}>{chapter ? <ChapterPage index={index} /> : <Home />}</main>
       <footer className="flex flex-wrap justify-between gap-3">
         <span>Identity Lab &middot; An independent learning project</span>
         <a className="link" href={chapter ? `${notes}#${chapter.anchor}` : notes}>

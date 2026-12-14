@@ -1,18 +1,19 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import { Flow, type Actors, type Step } from './Flow'
+import { Architecture } from './Architecture'
 
 const themes = [
   { name: 'Air', diagram: 'Wave' },
   { name: 'Midnight', diagram: 'Orbit' },
   { name: 'Paper', diagram: 'Sequence' },
 ]
-const steps: Step[] = [
+export const steps: Step[] = [
   ['Request a token', 'The store runs its tracking monitor on Azure Container Apps. It uses its managed identity to request a token for Azure Resource Manager.', '0-1'],
   ['Receive the token', 'Entra ID issues a token for the monitor itself. It needs neither Alice’s token nor a client secret stored in the app.', '1-0'],
   ['Check the tracking resources', 'Resource Manager checks the monitor’s role on the tracking resource group. Reader lets it inspect the deployment, not Alice’s order.', '0-2'],
 ]
-const localSteps: Step[] = [
+export const localSteps: Step[] = [
   ['Request a token', 'On your laptop, the app uses your signed-in Azure CLI account to request a token for Azure Resource Manager.', '0-1'],
   ['Receive the token', 'The CLI returns a token representing you, the developer. The container app’s managed identity is not involved.', '1-0'],
   ['Check the tracking resources', 'Resource Manager checks your permissions on the tracking resource group. Your local read can succeed even if the deployed monitor has no access.', '0-2'],
@@ -69,6 +70,7 @@ export function Preview() {
 }
 
 type PlayerProps = {
+  chapter?: number
   script: Step[]
   actors?: Actors
   diagram?: string
@@ -76,15 +78,17 @@ type PlayerProps = {
   children?: ReactNode
 }
 
-export function Player({ script, actors, diagram, local, children }: PlayerProps) {
+export function Player({ chapter = 4, script, actors, diagram, local, children }: PlayerProps) {
   const [view, setView] = useState(() => {
     try {
-      return localStorage.getItem('identity-lab-diagram') === 'Sequence' ? 'Sequence' : 'Wave'
+      const saved = localStorage.getItem('identity-lab-diagram')
+      return saved === 'Wave' || saved === 'Sequence' ? saved : 'Architecture'
     } catch {
-      return 'Wave'
+      return 'Architecture'
     }
   })
-  const [step, setStep] = useState(0)
+  const [position, setStep] = useState(0)
+  const step = Math.min(position, script.length - 1)
   const [playing, setPlaying] = useState(false)
   const [paused, setPaused] = useState(false)
   const last = step === script.length - 1
@@ -99,6 +103,12 @@ export function Player({ script, actors, diagram, local, children }: PlayerProps
     }
   }
 
+  useLayoutEffect(() => {
+    setStep(0)
+    setPlaying(false)
+    setPaused(false)
+  }, [chapter])
+
   useEffect(() => {
     setPlaying(false)
     setPaused(false)
@@ -111,7 +121,7 @@ export function Player({ script, actors, diagram, local, children }: PlayerProps
       else setStep(step + 1)
     }, 5500)
     return () => clearTimeout(timer)
-  }, [step, playing, last])
+  }, [step, playing, last, chapter])
 
   function seek(index: number) {
     setPlaying(false)
@@ -121,7 +131,9 @@ export function Player({ script, actors, diagram, local, children }: PlayerProps
 
   const visual = (
     <div className={`visual ${paused ? 'paused' : ''}`}>
-      <Flow key={String(local)} diagram={diagram ?? view} step={step} local={local} actors={actors} script={script} onSeek={seek} />
+      {!diagram && view === 'Architecture'
+        ? <Architecture chapter={chapter} step={step} message={script[step]} local={local} />
+        : <Flow key={String(local)} diagram={diagram ?? view} step={step} local={local} actors={actors} script={script} onSeek={seek} />}
     </div>
   )
   const explanation = (
@@ -149,7 +161,7 @@ export function Player({ script, actors, diagram, local, children }: PlayerProps
     <div className="workspace">
       <section className="stage" aria-label="Interactive diagram">
         <div className="switcher" role="group" aria-label="Diagram view">
-          {['Wave', 'Sequence'].map(name => (
+          {['Architecture', 'Wave', 'Sequence'].map(name => (
             <button key={name} aria-pressed={view === name} onClick={() => changeView(name)}>{name}</button>
           ))}
         </div>
@@ -164,12 +176,10 @@ export function Player({ script, actors, diagram, local, children }: PlayerProps
   )
 }
 
-export function Walkthrough() {
-  const [local, setLocal] = useState(false)
+export function MonitorExperiment({ local, setLocal }: { local: boolean; setLocal: (value: boolean) => void }) {
   const [reader, setReader] = useState(false)
 
   return (
-    <Player local={local} script={local ? localSteps : steps}>
         <section className="experiment">
           <p className="kicker">Try it &middot; Simulation</p>
           <h2>Whose permissions count?</h2>
@@ -197,6 +207,5 @@ export function Walkthrough() {
             <pre><code>{local ? 'const credential = new AzureCliCredential()' : 'const credential = new ManagedIdentityCredential()'}</code></pre>
           </details>
         </section>
-    </Player>
   )
 }

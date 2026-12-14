@@ -281,6 +281,45 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outli
   border-radius: 28px 0 0 28px;
 }
 .stage .switcher { margin: 0; }
+.stage .switcher button { font-size: clamp(12px, 3.4vw, 14px); padding-inline: clamp(8px, 2.6vw, 15px); }
+.architecture { width: min(100%, 520px); margin: auto; }
+.map {
+  position: relative;
+  aspect-ratio: 5 / 3;
+  background: radial-gradient(circle, var(--edge) 1px, transparent 1px) center / 18px 18px;
+}
+.map-route, .architecture figcaption { color: var(--accent); }
+.architecture figcaption { text-align: center; font-size: 13px; font-weight: 600; margin-top: 6px; }
+.architecture figcaption span { padding-inline: 6px; }
+.service {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 22%;
+  padding: clamp(4px, 1.5cqw, 9px) 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: var(--background);
+  border: 1px solid var(--edge);
+  border-radius: clamp(10px, 3cqw, 17px);
+  color: var(--ink);
+  font-size: clamp(10px, 2.8cqw, 13px);
+  line-height: 1.15;
+  font-weight: 550;
+  letter-spacing: -.025em;
+  text-align: center;
+}
+.service svg { width: clamp(16px, 5cqw, 26px); height: auto; stroke-width: 1.65; }
+.service.muted { opacity: .48; }
+.service.sending { border-color: var(--accent); color: var(--accent); }
+.service.receiving { background: var(--accent); color: var(--background); box-shadow: 0 6px 22px -9px var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .service {
+    animation: reveal-service .35s ease-out;
+    transition: background-color .3s, border-color .3s, color .3s, opacity .3s;
+  }
+  @keyframes reveal-service { from { opacity: 0; transform: translate(-50%, -40%); } }
+}
 .stage .visual { width: 100%; margin: 10px 0; }
 .stage .sequence { margin: auto; padding: 4px 0; }
 .stage .arrow { min-height: 47px; }
@@ -322,6 +361,7 @@ pre { overflow-x: auto; font-size: 14px; }
   .story > p { padding-left: 18px; }
 }
 @media (max-width: 850px) {
+  .site:has(.lesson) header { position: static; }
   .story, .workspace { grid-template-columns: minmax(0, 1fr); }
   .story { margin: 12px 0 16px; }
   .story > p { padding: 0; font-size: 15px; margin-top: 8px; }
