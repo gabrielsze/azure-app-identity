@@ -2,7 +2,7 @@
 
 When you sign in to an app and it calls Azure, whose permissions does Azure check?
 
-These are my study notes on Microsoft Entra ID and application identity. They follow a request from the browser to a backend API and then to Azure Resource Manager, showing where the caller's identity can change.
+These are my study notes on Microsoft Entra ID and application identity. Follow an order from the browser to a backend API and Azure SQL, then see how an AI assistant uses Azure Resource Manager to investigate a tracking delay.
 
 ## Explore the [study guide](notes.md)
 
@@ -32,4 +32,4 @@ Choose **Start walkthrough** for Chapter 01 or open any of the six chapters dire
 
 In Chapter 02, open **Under the hood: OAuth & PKCE** to explore the same token request in more detail. Return to the overview to resume your step, or continue straight to the gateway in Chapter 03.
 
-In Chapter 04, compare a simulated Azure Container App with a local app using a developer’s Azure CLI account. Toggle Reader for the managed identity to see why a successful local read can fail in Azure.
+In Chapter 04, compare the Orders API’s managed identity with a developer’s Azure CLI account. Toggle `SELECT` on the Orders table to see why Alice’s `Orders.Read` scope alone cannot grant database access.

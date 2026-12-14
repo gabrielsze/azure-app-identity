@@ -9,14 +9,14 @@ const themes = [
   { name: 'Paper', diagram: 'Sequence' },
 ]
 export const steps: Step[] = [
-  ['Request a token', 'The store runs its tracking monitor on Azure Container Apps. It uses its managed identity to request a token for Azure Resource Manager.', '0-1'],
-  ['Receive the token', 'Entra ID issues a token for the monitor itself. It needs neither Alice’s token nor a client secret stored in the app.', '1-0'],
-  ['Check the tracking resources', 'Resource Manager checks the monitor’s role on the tracking resource group. Reader lets it inspect the deployment, not Alice’s order.', '0-2'],
+  ['Request a SQL token', 'The Orders API runs on Azure Container Apps. It uses its managed identity to request a token for Azure SQL, without storing a database password.', '0-1'],
+  ['Receive the API’s token', 'Entra ID issues a token representing the API’s managed identity. This is a separate token, not an exchange of Alice’s Orders.Read token.', '1-0'],
+  ['Look up order #1042', 'Azure SQL checks the API’s database permissions. The API filters the query by order number and Alice’s verified account so it only returns her order.', '0-2'],
 ]
 export const localSteps: Step[] = [
-  ['Request a token', 'On your laptop, the app uses your signed-in Azure CLI account to request a token for Azure Resource Manager.', '0-1'],
-  ['Receive the token', 'The CLI returns a token representing you, the developer. The container app’s managed identity is not involved.', '1-0'],
-  ['Check the tracking resources', 'Resource Manager checks your permissions on the tracking resource group. Your local read can succeed even if the deployed monitor has no access.', '0-2'],
+  ['Request a SQL token', 'On your laptop, the local Orders API uses your signed-in Azure CLI account to request a token for the demo database.', '0-1'],
+  ['Receive the developer’s token', 'The token represents you, the developer. Alice is still the customer, but the deployed app’s managed identity is not involved.', '1-0'],
+  ['Look up order #1042', 'The API still filters by Alice’s account and order number. Azure SQL checks your developer permissions, so success here does not prove the deployed API can read the table.', '0-2'],
 ]
 
 export function Preview() {
@@ -59,8 +59,8 @@ export function Preview() {
         <article>
           <div className="lead">
             <p className="kicker">Chapter 04 &nbsp; / &nbsp; Managed Identity</p>
-            <h1>One app.<br className="break" /> <em>No secrets.</em></h1>
-            <p className="subtitle">How does an app in Azure prove who it is without storing a password?</p>
+            <h1>One order.<br className="break" /> <em>Two identities.</em></h1>
+            <p className="subtitle">How does the Orders API read Alice’s order from Azure SQL without storing a password?</p>
           </div>
           <Player diagram={diagram} script={steps} />
         </article>
@@ -181,36 +181,36 @@ export function Player({ chapter = 3, script, actors, diagram, expanded = false,
   )
 }
 
-export function MonitorExperiment({ local, setLocal }: { local: boolean; setLocal: (value: boolean) => void }) {
-  const [reader, setReader] = useState(false)
+export function SqlExperiment({ local, setLocal }: { local: boolean; setLocal: (value: boolean) => void }) {
+  const [canSelect, setCanSelect] = useState(true)
 
   return (
-        <section className="experiment">
-          <p className="kicker">Try it &middot; Simulation</p>
-          <h2>Whose permissions count?</h2>
-          <p>Your developer account has Reader on the tracking resource group. Does the deployed monitor?</p>
-          <div className="switcher" role="group" aria-label="Environment">
-            {['In Azure', 'On your laptop'].map((label, index) => (
-              <button key={label} aria-pressed={local === Boolean(index)} onClick={() => setLocal(Boolean(index))}>{label}</button>
-            ))}
-          </div>
-          <label className="flex items-center justify-between gap-4">
-            Reader for the app’s managed identity
-            <input type="checkbox" role="switch" checked={reader} onChange={event => setReader(event.target.checked)} />
-          </label>
-          <p role="status"><strong>{local || reader ? 'Read allowed' : 'Read denied'}</strong> &mdash; {local
-            ? 'The local app uses your developer account, which has Reader.'
-            : reader ? 'The managed identity now has Reader on this resource group.'
-            : 'The token is valid, but the managed identity has no read permission.'}</p>
-          <details>
-            <summary>What happens behind the scenes?</summary>
-            <p>In Azure, the Container Apps identity service obtains a token from Entra ID for the app’s system-assigned identity. The app gets a token, not the underlying credentials. On your laptop, this example explicitly uses the signed-in Azure CLI account instead.</p>
-          </details>
-          <details>
-            <summary>Which credential does the code use?</summary>
-            <p>In a Node.js app using <code>@azure/identity</code>, choose the credential for the environment. Pass it to the Azure client that reads the resource group.</p>
-            <pre><code>{local ? 'const credential = new AzureCliCredential()' : 'const credential = new ManagedIdentityCredential()'}</code></pre>
-          </details>
-        </section>
+    <section className="experiment">
+      <p className="kicker">Try it &middot; Simulation</p>
+      <h2>Who can read the Orders table?</h2>
+      <p>Alice owns #1042. Your developer account can read the demo table. Change only the deployed API’s SQL permission.</p>
+      <div className="switcher" role="group" aria-label="Environment">
+        {['In Azure', 'On your laptop'].map((label, index) => (
+          <button key={label} aria-pressed={local === Boolean(index)} onClick={() => setLocal(Boolean(index))}>{label}</button>
+        ))}
+      </div>
+      <label className="flex items-center justify-between gap-4">
+        SELECT on Orders for the API’s managed identity
+        <input type="checkbox" role="switch" checked={canSelect} onChange={event => setCanSelect(event.target.checked)} />
+      </label>
+      <p role="status"><strong>{local || canSelect ? 'Read allowed' : 'Read denied'}</strong> &mdash; {local
+        ? 'The local API connects as you. Your SQL permissions are independent of the managed identity.'
+        : canSelect ? 'The API reads #1042 and returns it through APIM. Alice sees “Shipped. Tracking updates delayed.”'
+        : 'Azure SQL denies the query. Alice’s Orders.Read scope cannot grant the API permission to read the table.'}</p>
+      <details>
+        <summary>What does Azure SQL check?</summary>
+        <p>In this simulation both identities can connect to the database. SQL checks SELECT permission for the connected identity. The Orders API remains responsible for checking which rows Alice may see.</p>
+      </details>
+      <details>
+        <summary>Which credential does the code use?</summary>
+        <p>This Node.js example chooses a credential from <code>@azure/identity</code> for the SQL connection.</p>
+        <pre><code>{local ? 'const credential = new AzureCliCredential()' : 'const credential = new ManagedIdentityCredential()'}</code></pre>
+      </details>
+    </section>
   )
 }

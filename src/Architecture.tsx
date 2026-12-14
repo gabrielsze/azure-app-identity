@@ -9,8 +9,8 @@ const services = {
   orders:  { label: 'Orders API', icon: Server, x: 525, y: 60 },
   profile: { label: 'Profile API', icon: Server, x: 75, y: 180 },
   entra:   { label: 'Entra ID', icon: ShieldCheck, x: 225, y: 180 },
-  monitor: { label: 'Monitor', icon: Cloud, x: 375, y: 180 },
-  arm:     { label: 'Azure ARM', icon: Database, x: 525, y: 180 },
+  sql:     { label: 'Azure SQL', icon: Database, x: 525, y: 180 },
+  arm:     { label: 'Azure ARM', icon: Cloud, x: 525, y: 300 },
   graph:   { label: 'Graph', icon: Globe, x: 75, y: 300 },
   agent:   { label: 'AI agent', icon: Bot, x: 225, y: 300 },
   mcp:     { label: 'MCP server', icon: Boxes, x: 375, y: 300 },
@@ -22,7 +22,7 @@ const participants: Service[][] = [
   ['store', 'entra'],
   ['store', 'entra', 'orders'],
   ['store', 'gateway', 'orders'],
-  ['monitor', 'entra', 'arm'],
+  ['orders', 'entra', 'sql'],
   ['store', 'profile', 'graph'],
   ['agent', 'mcp', 'arm'],
 ]
@@ -30,7 +30,7 @@ const participants: Service[][] = [
 const edges: [Service, Service][] = [
   ['alice', 'store'], ['store', 'entra'], ['store', 'orders'],
   ['store', 'gateway'], ['gateway', 'orders'],
-  ['monitor', 'entra'], ['monitor', 'arm'],
+  ['orders', 'entra'], ['orders', 'sql'],
   ['store', 'profile'], ['profile', 'graph'],
   ['agent', 'mcp'], ['mcp', 'arm'],
 ]
@@ -47,7 +47,7 @@ export function Architecture({ chapter, step, message, local }: ArchitectureProp
   const end = services[to]
   const angle = Math.atan2(end.y - start.y, end.x - start.x) * 180 / Math.PI
   const route = `M${start.x} ${start.y} L${end.x} ${end.y}`
-  const label = (id: Service) => local && id === 'monitor' ? 'Local CLI' : services[id].label
+  const label = (id: Service) => local && id === 'orders' ? 'Local API' : services[id].label
 
   return (
     <figure className="architecture">
@@ -57,6 +57,7 @@ export function Architecture({ chapter, step, message, local }: ArchitectureProp
             if (!visible.has(a) || !visible.has(b)) return null
             // Once APIM is revealed, replace the logical API link with both real hops.
             if (a === 'store' && b === 'orders' && visible.has('gateway')) return null
+            if (a === 'orders' && !visible.has('sql')) return null
             const left = services[a]
             const right = services[b]
             return <line key={`${a}-${b}`} x1={left.x} y1={left.y} x2={right.x} y2={right.y}
@@ -72,7 +73,7 @@ export function Architecture({ chapter, step, message, local }: ArchitectureProp
         </svg>
         {Array.from(visible, id => {
           const node = services[id]
-          const Icon = local && id === 'monitor' ? Laptop : node.icon
+          const Icon = local && id === 'orders' ? Laptop : node.icon
           const state = id === to ? 'receiving' : id === from ? 'sending'
             : focus.includes(id) || (chapter === 0 && id === 'alice') ? 'related' : 'muted'
           return (

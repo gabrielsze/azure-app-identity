@@ -1,4 +1,4 @@
-import { Box, Database, Laptop, type LucideIcon } from 'lucide-react'
+import { Database, Laptop, Server, type LucideIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 
 function Shield() {
@@ -45,8 +45,8 @@ type FlowProps = {
 
 export function Flow({ step, diagram, local = false, actors, script, onSeek }: FlowProps) {
   const participants: Actor[] = actors ?? [
-    local ? ['Developer (CLI)', Laptop] : ['Tracking monitor', Box],
-    ['Entra ID', 'shield'], ['Resource Manager', Database],
+    local ? ['Local API', Laptop] : ['Orders API', Server],
+    ['Entra ID', 'shield'], ['Azure SQL', Database],
   ]
   const nodes = participants.map(([label]) => label)
   if (diagram === 'Sequence') {

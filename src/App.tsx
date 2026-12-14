@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Moon, Sun } from 'lucide-react'
 import { chapters, type Lesson } from './chapters'
 import { Architecture } from './Architecture'
-import { Player, MonitorExperiment, localSteps, steps } from './Walkthrough'
+import { Player, SqlExperiment, localSteps, steps } from './Walkthrough'
 
 const repo = 'https://github.com/gabrielsze/azure-app-identity'
 const notes = `${repo}/blob/main/notes.md`
@@ -18,7 +18,7 @@ function ChapterPage({ index, expanded }: { index: number; expanded: boolean }) 
   const local = !lesson && laptop
   const previous = chapters[index - 1]
   const next = chapters[index + 1]
-  const headline = lesson?.headline ?? ['One app.', 'No secrets.']
+  const headline = lesson?.headline ?? ['One order.', 'Two identities.']
   return (
     <article className="lesson">
       <ol className="path" aria-label="Chapter path">
@@ -52,7 +52,7 @@ function ChapterPage({ index, expanded }: { index: number; expanded: boolean }) 
           {overview.underTheHood && <div id="token-exchange" hidden={!expanded}>
             <Experiment lesson={overview.underTheHood} />
           </div>}
-        </div> : <MonitorExperiment local={local} setLocal={setLaptop} />}
+        </div> : <SqlExperiment local={local} setLocal={setLaptop} />}
       </Player>
       <div className="chapter-links">
         <a className="link" href={previous ? `#${previous.id}` : '#chapters'}>
