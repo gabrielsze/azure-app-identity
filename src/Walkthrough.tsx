@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
-import { Flow, type Actor, type Step } from './Flow'
+import { Flow, type Actors, type Step } from './Flow'
 
 const themes = [
   { name: 'Air', diagram: 'Wave' },
@@ -8,14 +8,14 @@ const themes = [
   { name: 'Paper', diagram: 'Sequence' },
 ]
 const steps: Step[] = [
-  ['Request a token', 'The container app uses its managed identity to ask for a token for Azure Resource Manager.', '0-1'],
-  ['Receive the token', 'Microsoft Entra ID issues a token for the app. Azure manages the credentials behind it.', '1-0'],
-  ['Read a resource group', 'The app sends the token to Resource Manager. Azure checks the app’s role assignments, not the developer’s.', '0-2'],
+  ['Request a token', 'The store runs its tracking monitor on Azure Container Apps. It uses its managed identity to request a token for Azure Resource Manager.', '0-1'],
+  ['Receive the token', 'Entra ID issues a token for the monitor itself. It needs neither Alice’s token nor a client secret stored in the app.', '1-0'],
+  ['Check the tracking resources', 'Resource Manager checks the monitor’s role on the tracking resource group. Reader lets it inspect the deployment, not Alice’s order.', '0-2'],
 ]
 const localSteps: Step[] = [
   ['Request a token', 'On your laptop, the app uses your signed-in Azure CLI account to request a token for Azure Resource Manager.', '0-1'],
   ['Receive the token', 'The CLI returns a token representing you, the developer. The container app’s managed identity is not involved.', '1-0'],
-  ['Read a resource group', 'Resource Manager checks your permissions. A successful local read tells you nothing about the deployed app’s access.', '0-2'],
+  ['Check the tracking resources', 'Resource Manager checks your permissions on the tracking resource group. Your local read can succeed even if the deployed monitor has no access.', '0-2'],
 ]
 
 export function Preview() {
@@ -70,7 +70,7 @@ export function Preview() {
 
 type PlayerProps = {
   script: Step[]
-  actors?: [Actor, Actor, Actor]
+  actors?: Actors
   diagram?: string
   local?: boolean
   children?: ReactNode
@@ -173,7 +173,7 @@ export function Walkthrough() {
         <section className="experiment">
           <p className="kicker">Try it &middot; Simulation</p>
           <h2>Whose permissions count?</h2>
-          <p>Your developer account has Reader. Compare it with the monitoring app in Azure.</p>
+          <p>Your developer account has Reader on the tracking resource group. Does the deployed monitor?</p>
           <div className="switcher" role="group" aria-label="Environment">
             {['In Azure', 'On your laptop'].map((label, index) => (
               <button key={label} aria-pressed={local === Boolean(index)} onClick={() => setLocal(Boolean(index))}>{label}</button>

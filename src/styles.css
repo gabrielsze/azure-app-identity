@@ -57,6 +57,8 @@ em { font-style: normal; color: var(--accent); }
 .node-0 { left: 14.44%; }
 .node-1 { left: 50%; }
 .node-2 { left: 85.56%; }
+.pair .node-0 { left: 25%; }
+.pair .node-1 { left: 75%; }
 .node span {
   position: absolute;
   width: min(170px, 30cqw);
@@ -110,6 +112,9 @@ em { font-style: normal; color: var(--accent); }
   border-left: 1px solid var(--edge);
 }
 .messages::after { left: 83.3333%; }
+.pair .messages { grid-template-columns: repeat(4, minmax(0, 1fr)); background: none; }
+.pair .messages::before { left: 25%; }
+.pair .messages::after { left: 75%; }
 .arrow { position: relative; min-height: 54px; padding: 12px 4px 7px; border-bottom: 1px solid; color: var(--secondary); line-height: 1.25; overflow-wrap: anywhere; }
 .arrow span { background: var(--surface); border-radius: 5px; }
 .arrow::after { content: ''; position: absolute; right: 0; bottom: -5px; width: 9px; height: 9px; border-top: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg); }

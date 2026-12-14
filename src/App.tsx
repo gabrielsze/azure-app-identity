@@ -78,7 +78,7 @@ function Home() {
       <article className="lead">
         <p className="kicker">Microsoft Entra ID</p>
         <h1>Identity, <em>explained.</em></h1>
-        <p className="subtitle">Follow Alice through an online store, from her first sign-in to the APIs and AI tools that keep the store running.</p>
+        <p className="subtitle">Follow order #1042 from Alice’s first sign-in to the AI assistant helping the store investigate a tracking delay.</p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           <a className="primary" href="#fundamentals">Start walkthrough <ArrowRight size={17} /></a>
           <a className="link" href="#chapters">All chapters <ChevronDown size={16} /></a>
