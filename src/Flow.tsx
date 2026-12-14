@@ -32,36 +32,45 @@ const connections = {
   '1-2': [1, 2, 3],
   '2-1': [2, 1, 4],
 } as const
-export type Connection = keyof typeof connections
+export type Step = [title: string, text: string, connection: keyof typeof connections]
 export type Actor = [label: string, icon: LucideIcon | 'shield']
 type FlowProps = {
   step: number
   diagram?: string
   local?: boolean
   actors?: [Actor, Actor, Actor]
-  connection?: Connection
+  script?: Step[]
+  onSeek?: (step: number) => void
 }
 
-export function Flow({ step, diagram = 'Wave', local = false, actors, connection }: FlowProps) {
+export function Flow({ step, diagram = 'Wave', local = false, actors, script, onSeek }: FlowProps) {
   const participants: Actor[] = actors ?? [
     local ? ['Developer (CLI)', Laptop] : ['Container App', Box],
     ['Entra ID', 'shield'], ['Resource Manager', Database],
   ]
   const nodes = participants.map(([label]) => label)
   const art = participants.map(([, Icon]) => Icon === 'shield' ? <Shield /> : <Icon />)
-  const [from, active, route] = connections[connection ?? (['0-1', '1-0', '0-2'] as const)[step]]
+  const [from, active, route] = connections[script?.[step][2] ?? '0-1']
   const orbital = diagram === 'Orbit'
   const routes = orbital ? orbits : paths
   const path = routes[route]
-  if (diagram === 'Sequence') {
+  if (diagram === 'Sequence' && script) {
     return (
-      <div className="sequence" aria-label="Request sequence">
+      <div className="sequence" role="group" aria-label="Request sequence">
         <div className="lanes">{nodes.map(label => <b key={label}>{label}</b>)}</div>
-        {['Request token', 'Issue token', 'Read resource group'].map((label, i) => (
-          <div key={label} aria-current={i === step ? 'step' : undefined} className={`arrow arrow-${i}`}>
-            {label}
-          </div>
-        ))}
+        <div className="messages">
+          {script.map(([label, , connection], i) => {
+            const [source, target] = connections[connection]
+            return (
+              <button key={i} className={`arrow ${source > target ? 'reverse' : ''}`}
+                style={{ gridRow: i + 1, gridColumn: `${2 + 2 * Math.min(source, target)} / span ${2 * Math.abs(target - source)}` }}
+                aria-label={`${i + 1}. ${nodes[source]} to ${nodes[target]}: ${label}`}
+                aria-current={i === step ? 'step' : undefined} onClick={() => onSeek?.(i)}>
+                <span>{label}</span>
+              </button>
+            )
+          })}
+        </div>
       </div>
     )
   }

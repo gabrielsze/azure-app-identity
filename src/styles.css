@@ -94,12 +94,27 @@ em { font-style: normal; color: var(--accent); }
 
 .sequence { width: min(100%, 720px); margin: auto; padding-block: 10px 22px; font-size: clamp(12px, 2.5cqw, 15px); }
 .lanes { display: flex; align-items: end; text-align: center; }
-.lanes b { position: relative; flex: 1; line-height: 1.2; font-weight: 550; }
-.lanes b::after { content: ''; position: absolute; top: calc(100% + 10px); left: 50%; height: 204px; border-left: 1px dashed var(--secondary); opacity: .4; }
-.arrow { margin: 30px 0 0 16.66%; width: 33.33%; position: relative; text-align: center; padding-bottom: 7px; border-bottom: 1px solid; color: var(--secondary); }
+.lanes b { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; font-weight: 550; }
+.messages {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 10px;
+  padding-bottom: 16px;
+  background: linear-gradient(var(--edge), var(--edge)) center / 1px 100% no-repeat;
+}
+.messages::before, .messages::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 16.6667%;
+  border-left: 1px solid var(--edge);
+}
+.messages::after { left: 83.3333%; }
+.arrow { position: relative; min-height: 54px; padding: 12px 4px 7px; border-bottom: 1px solid; color: var(--secondary); line-height: 1.25; overflow-wrap: anywhere; }
+.arrow span { background: var(--surface); border-radius: 5px; }
 .arrow::after { content: ''; position: absolute; right: 0; bottom: -5px; width: 9px; height: 9px; border-top: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg); }
-.arrow-1::after { left: 0; transform: rotate(-135deg); }
-.arrow-2 { width: 66.66%; }
+.arrow.reverse::after { left: 0; transform: rotate(-135deg); }
+.arrow:hover { color: var(--accent); }
 .arrow[aria-current] { color: var(--accent); font-weight: 650; border-bottom-width: 3px; }
 
 .player {

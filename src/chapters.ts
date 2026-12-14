@@ -1,6 +1,5 @@
 import { Bot, Boxes, Cloud, Database, Fingerprint, Globe, KeyRound, Laptop, Route, Server, ShieldCheck, Ticket, type LucideIcon } from 'lucide-react'
-import type { Actor } from './Flow'
-import type { Step } from './Walkthrough'
+import type { Actor, Step } from './Flow'
 
 type Lesson = {
   headline: [string, string]

@@ -1,22 +1,21 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
-import { Flow, type Actor, type Connection } from './Flow'
+import { Flow, type Actor, type Step } from './Flow'
 
 const themes = [
   { name: 'Air', diagram: 'Wave' },
   { name: 'Midnight', diagram: 'Orbit' },
   { name: 'Paper', diagram: 'Sequence' },
 ]
-export type Step = [title: string, text: string, connection?: Connection]
 const steps: Step[] = [
-  ['Request a token', 'The container app uses its managed identity to ask for a token for Azure Resource Manager.'],
-  ['Receive the token', 'Microsoft Entra ID issues a token for the app. Azure manages the credentials behind it.'],
-  ['Read a resource group', 'The app sends the token to Resource Manager. Azure checks the app’s role assignments, not the developer’s.'],
+  ['Request a token', 'The container app uses its managed identity to ask for a token for Azure Resource Manager.', '0-1'],
+  ['Receive the token', 'Microsoft Entra ID issues a token for the app. Azure manages the credentials behind it.', '1-0'],
+  ['Read a resource group', 'The app sends the token to Resource Manager. Azure checks the app’s role assignments, not the developer’s.', '0-2'],
 ]
 const localSteps: Step[] = [
-  ['Request a token', 'On your laptop, the app uses your signed-in Azure CLI account to request a token for Azure Resource Manager.'],
-  ['Receive the token', 'The CLI returns a token representing you, the developer. The container app’s managed identity is not involved.'],
-  ['Read a resource group', 'Resource Manager checks your permissions. A successful local read tells you nothing about the deployed app’s access.'],
+  ['Request a token', 'On your laptop, the app uses your signed-in Azure CLI account to request a token for Azure Resource Manager.', '0-1'],
+  ['Receive the token', 'The CLI returns a token representing you, the developer. The container app’s managed identity is not involved.', '1-0'],
+  ['Read a resource group', 'Resource Manager checks your permissions. A successful local read tells you nothing about the deployed app’s access.', '0-2'],
 ]
 
 export function Preview() {
@@ -70,11 +69,27 @@ type PlayerProps = {
 }
 
 export function Player({ script, actors, diagram, local }: PlayerProps) {
+  const [view, setView] = useState(() => {
+    try {
+      return localStorage.getItem('identity-lab-diagram') === 'Sequence' ? 'Sequence' : 'Wave'
+    } catch {
+      return 'Wave'
+    }
+  })
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [paused, setPaused] = useState(false)
   const last = step === script.length - 1
-  const [title, text, connection] = script[step]
+  const [title, text] = script[step]
+
+  function changeView(name: string) {
+    setView(name)
+    try {
+      localStorage.setItem('identity-lab-diagram', name)
+    } catch {
+      // Keep the current selection even when storage is unavailable.
+    }
+  }
 
   useEffect(() => {
     setPlaying(false)
@@ -98,8 +113,17 @@ export function Player({ script, actors, diagram, local }: PlayerProps) {
 
   return (
     <>
+      {!diagram && (
+        <div className="flex justify-center">
+          <div className="switcher" role="group" aria-label="Diagram view">
+            {['Wave', 'Sequence'].map(name => (
+              <button key={name} aria-pressed={view === name} onClick={() => changeView(name)}>{name}</button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className={`visual ${paused ? 'paused' : ''}`}>
-        <Flow key={String(local)} diagram={diagram} step={step} local={local} actors={actors} connection={connection} />
+        <Flow key={String(local)} diagram={diagram ?? view} step={step} local={local} actors={actors} script={script} onSeek={seek} />
       </div>
       <section className="player" aria-label="Simulation steps">
         <div aria-live="polite">
@@ -122,7 +146,7 @@ export function Player({ script, actors, diagram, local }: PlayerProps) {
   )
 }
 
-export function Walkthrough({ diagram = 'Wave', preview = false }: { diagram?: string; preview?: boolean }) {
+export function Walkthrough({ diagram, preview = false }: { diagram?: string; preview?: boolean }) {
   const [local, setLocal] = useState(false)
   const [reader, setReader] = useState(false)
 
