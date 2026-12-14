@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
-import { Flow } from './Flow'
+import { Flow, type Actor, type Connection } from './Flow'
 
 const themes = [
   { name: 'Air', diagram: 'Wave' },
   { name: 'Midnight', diagram: 'Orbit' },
   { name: 'Paper', diagram: 'Sequence' },
 ]
-const steps = [
+export type Step = [title: string, text: string, connection?: Connection]
+const steps: Step[] = [
   ['Request a token', 'The container app uses its managed identity to ask for a token for Azure Resource Manager.'],
   ['Receive the token', 'Microsoft Entra ID issues a token for the app. Azure manages the credentials behind it.'],
   ['Read a resource group', 'The app sends the token to Resource Manager. Azure checks the app’s role assignments, not the developer’s.'],
 ]
-const localSteps = [
+const localSteps: Step[] = [
   ['Request a token', 'On your laptop, the app uses your signed-in Azure CLI account to request a token for Azure Resource Manager.'],
   ['Receive the token', 'The CLI returns a token representing you, the developer. The container app’s managed identity is not involved.'],
   ['Read a resource group', 'Resource Manager checks your permissions. A successful local read tells you nothing about the deployed app’s access.'],
@@ -61,13 +62,24 @@ export function Preview() {
   )
 }
 
-export function Walkthrough({ diagram = 'Wave', preview = false }: { diagram?: string; preview?: boolean }) {
+type PlayerProps = {
+  script: Step[]
+  actors?: [Actor, Actor, Actor]
+  diagram?: string
+  local?: boolean
+}
+
+export function Player({ script, actors, diagram, local }: PlayerProps) {
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [local, setLocal] = useState(false)
-  const [reader, setReader] = useState(false)
-  const script = local ? localSteps : steps
+  const [paused, setPaused] = useState(false)
   const last = step === script.length - 1
+  const [title, text, connection] = script[step]
+
+  useEffect(() => {
+    setPlaying(false)
+    setPaused(false)
+  }, [local])
 
   useEffect(() => {
     if (!playing) return
@@ -80,8 +92,39 @@ export function Walkthrough({ diagram = 'Wave', preview = false }: { diagram?: s
 
   function seek(index: number) {
     setPlaying(false)
+    setPaused(false)
     setStep(index)
   }
+
+  return (
+    <>
+      <div className={`visual ${paused ? 'paused' : ''}`}>
+        <Flow key={String(local)} diagram={diagram} step={step} local={local} actors={actors} connection={connection} />
+      </div>
+      <section className="player" aria-label="Simulation steps">
+        <div aria-live="polite">
+          <h2><span>0{step + 1} / 0{script.length}</span>{title}</h2>
+          <p>{text}</p>
+        </div>
+        <div className="controls flex items-center gap-2">
+          <button aria-label="Previous step" disabled={!step} onClick={() => seek(step - 1)}><ChevronLeft /></button>
+          <button className="play" aria-label={playing ? 'Pause' : last ? 'Replay' : 'Play'} onClick={() => {
+            if (last && !playing) setStep(0)
+            setPaused(playing)
+            setPlaying(!playing)
+          }}>
+            {playing ? <Pause /> : last ? <RotateCcw /> : <Play fill="currentColor" />}
+          </button>
+          <button aria-label="Next step" disabled={last} onClick={() => seek(step + 1)}><ChevronRight /></button>
+        </div>
+      </section>
+    </>
+  )
+}
+
+export function Walkthrough({ diagram = 'Wave', preview = false }: { diagram?: string; preview?: boolean }) {
+  const [local, setLocal] = useState(false)
+  const [reader, setReader] = useState(false)
 
   return (
     <article>
@@ -92,33 +135,12 @@ export function Walkthrough({ diagram = 'Wave', preview = false }: { diagram?: s
         {!preview && (
           <div className="switcher" role="group" aria-label="Environment">
             {['In Azure', 'On your laptop'].map((label, index) => (
-              <button key={label} aria-pressed={local === Boolean(index)} onClick={() => {
-                setLocal(Boolean(index))
-                setPlaying(false)
-              }}>{label}</button>
+              <button key={label} aria-pressed={local === Boolean(index)} onClick={() => setLocal(Boolean(index))}>{label}</button>
             ))}
           </div>
         )}
       </div>
-      <div className="visual">
-        <Flow key={String(local)} diagram={diagram} step={step} local={local} />
-      </div>
-      <section className="player" aria-label="Managed identity simulation">
-        <div aria-live="polite">
-          <h2><span>0{step + 1} / 03</span>{script[step][0]}</h2>
-          <p>{script[step][1]}</p>
-        </div>
-        <div className="controls flex items-center gap-2">
-          <button aria-label="Previous step" disabled={!step} onClick={() => seek(step - 1)}><ChevronLeft /></button>
-          <button className="play" aria-label={playing ? 'Pause' : last ? 'Replay' : 'Play'} onClick={() => {
-            if (last && !playing) setStep(0)
-            setPlaying(!playing)
-          }}>
-            {playing ? <Pause /> : last ? <RotateCcw /> : <Play fill="currentColor" />}
-          </button>
-          <button aria-label="Next step" disabled={last} onClick={() => seek(step + 1)}><ChevronRight /></button>
-        </div>
-      </section>
+      <Player diagram={diagram} local={local} script={local ? localSteps : steps} />
       {!preview && (
         <section className="experiment">
           <p className="kicker">Try it &middot; Simulation</p>

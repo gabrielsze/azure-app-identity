@@ -1,4 +1,4 @@
-import { Box, Database, Laptop } from 'lucide-react'
+import { Box, Database, Laptop, type LucideIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 
 function Shield() {
@@ -22,16 +22,37 @@ function Shield() {
   )
 }
 
-const paths = ['M130 120H450', 'M450 120H130', 'M130 120C215 -26 685 -26 770 120']
+const paths = ['M130 120H450', 'M450 120H130', 'M130 120C215 -26 685 -26 770 120', 'M450 120H770', 'M770 120H450']
 const orbits = ['M150 270L320 92', 'M320 92L150 270', 'M150 270Q320 355 490 270']
 
-export function Flow({ step, diagram = 'Wave', local = false }: { step: number; diagram?: string; local?: boolean }) {
-  const nodes = [local ? 'Developer (CLI)' : 'Container App', 'Entra ID', 'Resource Manager']
-  const art = [local ? <Laptop /> : <Box />, <Shield />, <Database />]
-  const active = [1, 0, 2][step]
+const connections = {
+  '0-1': [0, 1, 0],
+  '1-0': [1, 0, 1],
+  '0-2': [0, 2, 2],
+  '1-2': [1, 2, 3],
+  '2-1': [2, 1, 4],
+} as const
+export type Connection = keyof typeof connections
+export type Actor = [label: string, icon: LucideIcon | 'shield']
+type FlowProps = {
+  step: number
+  diagram?: string
+  local?: boolean
+  actors?: [Actor, Actor, Actor]
+  connection?: Connection
+}
+
+export function Flow({ step, diagram = 'Wave', local = false, actors, connection }: FlowProps) {
+  const participants: Actor[] = actors ?? [
+    local ? ['Developer (CLI)', Laptop] : ['Container App', Box],
+    ['Entra ID', 'shield'], ['Resource Manager', Database],
+  ]
+  const nodes = participants.map(([label]) => label)
+  const art = participants.map(([, Icon]) => Icon === 'shield' ? <Shield /> : <Icon />)
+  const [from, active, route] = connections[connection ?? (['0-1', '1-0', '0-2'] as const)[step]]
   const orbital = diagram === 'Orbit'
   const routes = orbital ? orbits : paths
-  const path = routes[step]
+  const path = routes[route]
   if (diagram === 'Sequence') {
     return (
       <div className="sequence" aria-label="Request sequence">
@@ -47,7 +68,7 @@ export function Flow({ step, diagram = 'Wave', local = false }: { step: number; 
 
   return (
     <div className={`flow ${orbital ? 'orbit' : 'wave'}`} role="img"
-      aria-label={`${nodes[step === 1 ? 1 : 0]} to ${nodes[active]}`}>
+      aria-label={`${nodes[from]} to ${nodes[active]}`}>
       <svg className="wires" viewBox={orbital ? '0 0 640 400' : '0 0 900 240'} preserveAspectRatio="none" aria-hidden="true">
         {orbital ? [125, 165, 205, 245].map(r => (
           <circle key={r} cx="320" cy="215" r={r} stroke="currentColor" opacity=".16" fill="none" strokeDasharray={r === 165 ? '3 6' : undefined} />
@@ -56,7 +77,7 @@ export function Flow({ step, diagram = 'Wave', local = false }: { step: number; 
             <path d="M0 20 Q65 20 130 0 C260 -40 320 40 450 0 S650 -40 770 0 Q833 20 900 20" fill="none" stroke="currentColor" opacity=".2" />
           </g>
         ))}
-        <path d={`${routes[0]} ${routes[2]}`} fill="none" stroke="currentColor" opacity=".38" strokeDasharray="4 5" />
+        <path d={`${routes[0]} ${routes[actors ? 3 : 2]}`} fill="none" stroke="currentColor" opacity=".38" strokeDasharray="4 5" />
         <path d={path} fill="none" stroke="currentColor" strokeWidth="2" />
         <circle key={step} className="pulse" r="7" fill="currentColor" stroke="white" strokeWidth="2" style={{ offsetPath: `path("${path}")` }} />
       </svg>
