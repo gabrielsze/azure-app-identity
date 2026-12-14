@@ -1,0 +1,20 @@
+# Azure App Identity
+
+When you sign in to an app and it calls Azure, whose permissions does Azure check?
+
+These are my study notes on Microsoft Entra ID and application identity. They follow a request from the browser to a backend API and then to Azure Resource Manager, showing where the caller's identity can change.
+
+## Explore the [study guide](notes.md)
+
+| Question | Start here |
+| --- | --- |
+| Which token goes to the API? | [ID tokens vs access tokens](notes.md#3-id-token-vs-access-token) |
+| How does a browser app sign in without a client secret? | [OAuth and PKCE](notes.md#7-what-is-pkce) |
+| What does the gateway check? | [API Management and token validation](notes.md#8-apim-and-entra-token-validation) |
+| Why does an MCP server need two tokens? | [MCP server to Azure Resource Manager](notes.md#11-mcp-server-to-azure-resource-manager) |
+| When does the backend act as the user? | [On-Behalf-Of vs managed identity](notes.md#obo-vs-managed-identity) |
+| Why might a valid token still result in denied access? | [API permissions vs Azure RBAC](notes.md#13-api-permissions-vs-azure-rbac) |
+
+## Planned playground
+
+The next step is a browser-based simulation where you can switch between a managed identity and delegated user access, change permissions, and see which identity Azure evaluates. No real tokens or Azure subscription will be needed.
