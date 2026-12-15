@@ -142,14 +142,22 @@ export function Player({ chapter = 3, script, actors, diagram, expanded = false,
     </div>
   )
   const explanation = (
-    <div aria-live="polite" className="explanation">
-      <h2><span>0{step + 1} / 0{script.length}</span>{title}</h2>
+    <div aria-live="polite" aria-atomic="true" className="explanation">
+      <h2><span>Step {step + 1} of {script.length}</span>{title}</h2>
       <p>{text}</p>
     </div>
   )
   const controls = (
-    <div className="controls flex items-center gap-2">
-      <button aria-label="Previous step" disabled={!step} onClick={() => seek(step - 1)}><ChevronLeft /></button>
+    <div className="controls flex items-center gap-2" role="group" aria-label="Playback"
+      onKeyDown={event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+        event.preventDefault()
+        const next = step + (event.key === 'ArrowLeft' ? -1 : 1)
+        if (next >= 0 && next < script.length) seek(next)
+      }}>
+      <button aria-label="Previous step" aria-disabled={!step} title="Previous step (←)"
+        onClick={() => step > 0 && seek(step - 1)}><ChevronLeft /></button>
       <button className="play" aria-label={playing ? 'Pause' : last ? 'Replay' : 'Play'} onClick={() => {
         if (last && !playing) setStep(0)
         setPaused(playing)
@@ -157,7 +165,8 @@ export function Player({ chapter = 3, script, actors, diagram, expanded = false,
       }}>
         {playing ? <Pause /> : last ? <RotateCcw /> : <Play fill="currentColor" />}
       </button>
-      <button aria-label="Next step" disabled={last} onClick={() => seek(step + 1)}><ChevronRight /></button>
+      <button aria-label="Next step" aria-disabled={last} title="Next step (→)"
+        onClick={() => !last && seek(step + 1)}><ChevronRight /></button>
     </div>
   )
   if (diagram) return <>{visual}<section className="player">{explanation}{controls}</section></>

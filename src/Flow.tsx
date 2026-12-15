@@ -66,6 +66,7 @@ export function Flow({ step, diagram, local = false, actors, script, onSeek }: F
                 style={{ gridRow: i + 1, gridColumn: `${2 + 2 * Math.min(source, target)} / span ${2 * Math.abs(target - source)}` }}
                 aria-label={`${i + 1}. ${nodes[source]} to ${nodes[target]}: ${label}`}
                 aria-current={i === step ? 'step' : undefined} onClick={() => onSeek(i)}>
+                <small>{nodes[source]} → {nodes[target]}</small>
                 <span>{label}</span>
               </button>
             )
