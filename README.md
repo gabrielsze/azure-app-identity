@@ -1,35 +1,49 @@
-# Azure App Identity
+# Identity Lab: Microsoft Entra ID and app identity
 
-When you sign in to an app and it calls Azure, whose permissions does Azure check?
+[Open the live demo](https://gabrielsze.github.io/azure-app-identity/) · [Start Chapter 1](https://gabrielsze.github.io/azure-app-identity/#fundamentals) · [Read the study guide](notes.md)
 
-These are my study notes on Microsoft Entra ID and application identity. Follow an order from the browser to a backend API and Azure SQL, then see how an AI assistant uses Azure Resource Manager to investigate a tracking delay.
+**Alice can read her order. Why can the API still get a database permission error?**
 
-## Explore the [study guide](notes.md)
+I built Identity Lab to explore a question that kept coming up in my Microsoft Entra ID notes: when one service calls another, whose permissions count? Follow Alice’s order #1042 from sign-in to Azure SQL, then see how the store’s AI assistant investigates a tracking delay.
 
-| Question | Start here |
+Everything runs in the browser with simulated identities and permissions. No sign-in, real tokens, or Azure subscription required.
+
+## Try the database experiment
+
+1. Open [Managed Identity](https://gabrielsze.github.io/azure-app-identity/#managed-identity) and leave **In Azure** selected.
+2. Turn off **SELECT on Orders for the API’s managed identity**. The database read fails even though Alice still has `Orders.Read`.
+3. Switch to **On your laptop**. The same read succeeds because the local API connects as the developer, who has permission to read the table.
+
+![Architecture view showing the Orders API reading Azure SQL as its managed identity, alongside the database permission switch](docs/screenshots/architecture.png)
+
+## Explore the six chapters
+
+| Chapter | Question |
 | --- | --- |
-| Which token goes to the API? | [ID tokens vs access tokens](notes.md#3-id-token-vs-access-token) |
-| How does a browser app sign in without a client secret? | [OAuth and PKCE](notes.md#7-what-is-pkce) |
-| What does the gateway check? | [API Management and token validation](notes.md#8-apim-and-entra-token-validation) |
-| Why does an MCP server need two tokens? | [MCP server to Azure Resource Manager](notes.md#11-mcp-server-to-azure-resource-manager) |
-| When does the backend act as the user? | [On-Behalf-Of vs managed identity](notes.md#obo-vs-managed-identity) |
-| Why might a valid token still result in denied access? | [API permissions vs Azure RBAC](notes.md#13-api-permissions-vs-azure-rbac) |
+| 01 · [Sign-in](https://gabrielsze.github.io/azure-app-identity/#fundamentals) | What does signing in establish about Alice? |
+| 02 · [Inside a token](https://gabrielsze.github.io/azure-app-identity/#tokens) | Why does the storefront need an access token as well as an ID token? |
+| 03 · [Protecting APIs](https://gabrielsze.github.io/azure-app-identity/#protecting-apis) | What does API Management check, and who checks order ownership? |
+| 04 · [Managed Identity](https://gabrielsze.github.io/azure-app-identity/#managed-identity) | Whose permissions does Azure SQL check? |
+| 05 · [On-Behalf-Of](https://gabrielsze.github.io/azure-app-identity/#on-behalf-of) | How does the Profile API call Microsoft Graph on Alice’s behalf? |
+| 06 · [AI agents & MCP](https://gabrielsze.github.io/azure-app-identity/#agents-mcp) | Why does the MCP server need a separate token for Azure Resource Manager? |
 
-## Run Identity Lab locally
+Chapter 2 includes an optional [OAuth & PKCE deep dive](https://gabrielsze.github.io/azure-app-identity/#oauth-pkce). It expands the same token exchange without moving you ahead in the story.
 
-Use Node.js 24 LTS and npm. From the repository root:
+**Architecture** shows how the services fit together. Switch to **Sequence** at any step to follow the messages in order. Select an arrow to jump to that exchange, or focus the playback controls and use the left and right arrow keys.
+
+![Sequence view in dark mode showing Entra ID returning a delegated Microsoft Graph token to the Profile API](docs/screenshots/sequence.png)
+
+For more detail, see the [glossary](notes.md#2-important-terminology), [On-Behalf-Of vs managed identity](notes.md#obo-vs-managed-identity), and [troubleshooting checklist](notes.md#16-troubleshooting-checklist).
+
+## Run locally
+
+The app uses React, TypeScript, Vite, and Tailwind CSS. With Node.js 24 and npm installed, run these commands from the repository root:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The site uses the `/azure-app-identity/` base path. Run `npm run build` to type-check and build the static site in `dist/`.
+Open the local URL printed by Vite, including the `/azure-app-identity/` path. Run `npm run build` to type-check and build the static site in `dist/`, then `npm run preview` to try the production build locally.
 
-## Interactive walkthroughs
-
-Choose **Start walkthrough** for Chapter 01 or open any of the six chapters directly. Step through the diagram, change the scenario under **Try it**, and follow the footer link for the corresponding notes. All examples are simulated; no sign-in, real tokens or Azure subscription required.
-
-In Chapter 02, open **Under the hood: OAuth & PKCE** to explore the same token request in more detail. Return to the overview to resume your step, or continue straight to the gateway in Chapter 03.
-
-In Chapter 04, compare the Orders API’s managed identity with a developer’s Azure CLI account. Toggle `SELECT` on the Orders table to see why Alice’s `Orders.Read` scope alone cannot grant database access.
+The [GitHub Pages workflow](.github/workflows/deploy.yml) builds and publishes `dist/` on pushes to `main`. If you fork the project under a different repository name, update `base` in [vite.config.ts](vite.config.ts) to match your Pages path.
