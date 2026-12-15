@@ -9,8 +9,8 @@ const themes = [
   { name: 'Paper', diagram: 'Sequence' },
 ]
 export const steps: Step[] = [
-  ['Request a SQL token', 'The Orders API runs on Azure Container Apps. It uses its managed identity to request a token for Azure SQL, without storing a database password.', '0-1'],
-  ['Receive the API’s token', 'Entra ID issues a token representing the API’s managed identity. This is a separate token, not an exchange of Alice’s Orders.Read token.', '1-0'],
+  ['Request a SQL token', 'The Orders API asks the managed identity service in Azure Container Apps for an Azure SQL token. Azure handles the credentials for the API.', '0-1'],
+  ['Receive the SQL token', 'Entra ID issues a token for Azure SQL that represents the API’s managed identity. The API did not exchange Alice’s access token to get it.', '1-0'],
   ['Look up order #1042', 'Azure SQL checks the API’s database permissions. The API filters the query by order number and Alice’s verified account so it only returns her order.', '0-2'],
 ]
 export const localSteps: Step[] = [

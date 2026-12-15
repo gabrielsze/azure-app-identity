@@ -10,7 +10,7 @@ const services = {
   profile: { label: 'Profile API', icon: Server, x: 75, y: 180 },
   entra:   { label: 'Entra ID', icon: ShieldCheck, x: 225, y: 180 },
   sql:     { label: 'Azure SQL', icon: Database, x: 525, y: 180 },
-  arm:     { label: 'Azure ARM', icon: Cloud, x: 525, y: 300 },
+  arm:     { label: 'ARM', icon: Cloud, x: 525, y: 300 },
   graph:   { label: 'Graph', icon: Globe, x: 75, y: 300 },
   agent:   { label: 'AI agent', icon: Bot, x: 225, y: 300 },
   mcp:     { label: 'MCP server', icon: Boxes, x: 375, y: 300 },
@@ -24,7 +24,7 @@ const participants: Service[][] = [
   ['store', 'gateway', 'orders'],
   ['orders', 'entra', 'sql'],
   ['store', 'profile', 'entra', 'graph'],
-  ['agent', 'mcp', 'arm'],
+  ['agent', 'mcp', 'entra', 'arm'],
 ]
 
 const edges: [Service, Service][] = [
@@ -32,7 +32,7 @@ const edges: [Service, Service][] = [
   ['store', 'gateway'], ['gateway', 'orders'],
   ['orders', 'entra'], ['orders', 'sql'],
   ['store', 'profile'], ['profile', 'entra'], ['profile', 'graph'],
-  ['agent', 'mcp'], ['mcp', 'arm'],
+  ['agent', 'mcp'], ['mcp', 'entra'], ['mcp', 'arm'],
 ]
 
 type ArchitectureProps = { chapter: number; step: number; message: Step; local?: boolean }

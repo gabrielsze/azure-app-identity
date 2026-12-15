@@ -1,4 +1,4 @@
-import { Bot, Boxes, Cloud, Database, Fingerprint, Globe, Laptop, Route, Server, ShieldCheck, Ticket, type LucideIcon } from 'lucide-react'
+import { Bot, Boxes, Cloud, Fingerprint, Globe, Laptop, Route, Server, ShieldCheck, Ticket, type LucideIcon } from 'lucide-react'
 import type { Actors, Step } from './Flow'
 
 export type Lesson = {
@@ -35,7 +35,7 @@ export const chapters: Chapter[] = [
       actors: [['Storefront', Laptop], ['Entra ID', 'shield']],
       script: [
         ['Start sign-in', 'Alice selects Sign in. The storefront redirects her browser to Microsoft Entra ID, which verifies her identity.', '0-1'],
-        ['Welcome, Alice', 'After the sign-in exchange, the storefront validates an ID token and uses the name in it to greet Alice. No order data has been requested.', '1-0'],
+        ['Welcome, Alice', 'The storefront uses the name in Alice’s ID token to greet her. That token is for the storefront, not for calling the Orders API.', '1-0'],
       ],
       question: 'What did sign-in establish?',
       options: [
@@ -48,7 +48,7 @@ export const chapters: Chapter[] = [
   {
     id: 'tokens', title: 'Inside a token', icon: Ticket,
     pathLabel: 'Tokens',
-    story: 'Alice selects order #1042. The ID token that powered her greeting belongs to the storefront. The Orders API needs a token meant for it.',
+    story: 'Alice selects order #1042. She’s already signed in. Now the storefront needs an access token for the Orders API.',
     bridge: 'With the access token attached, who checks whether Alice owns order #1042?',
     text: 'Choose the right token for Alice’s order and explore OAuth & PKCE under the hood.',
     anchor: '3-id-token-vs-access-token',
@@ -56,11 +56,11 @@ export const chapters: Chapter[] = [
       headline: ['Two tokens.', 'Two audiences.'],
       actors: [['Storefront', Laptop], ['Entra ID', 'shield'], ['Orders API', Server]],
       script: [
-        ['Request Orders.Read', 'This storefront requests Orders.Read when Alice opens her order. It could also have requested it at sign-in and received both tokens together.', '0-1'],
+        ['Request Orders.Read', 'Orders.Read lets the storefront request orders on Alice’s behalf. This app asks when she opens an order. It could instead request both tokens at sign-in.', '0-1'],
         ['Receive an access token', 'After any required consent, Entra ID issues an access token for the Orders API. The ID token stays with the storefront.', '1-0'],
         ['Request order #1042', 'The storefront sends the access token with its request for #1042. The Orders API is the intended recipient. Next, follow this same request through the gateway.', '0-2'],
       ],
-      question: 'Who should receive this token?',
+      question: 'Who is this token for?',
       options: [
         ['ID token', 'Storefront', 'The audience (aud) identifies the client. The name is for display, not an authorization rule.'],
         ['Access token', 'Orders API', 'The audience now identifies the API. The delegated scope (scp) describes what the client may request for Alice.'],
@@ -71,7 +71,7 @@ export const chapters: Chapter[] = [
         actors: [['Storefront', Laptop], ['Entra ID', 'shield']],
         script: [
           ['Send a challenge', 'When the storefront requested Orders.Read, the Microsoft Authentication Library (MSAL) created a temporary verifier and sent a challenge derived from it.', '0-1'],
-          ['Return a code', 'Entra ID recognized Alice’s session. After any required consent, it redirected her browser back to the storefront with a short-lived authorization code.', '1-0'],
+          ['Return a code', 'Entra ID redirected the browser back to the storefront with a short-lived authorization code. MSAL handles it automatically. This is not a verification code from Microsoft Authenticator.', '1-0'],
           ['Redeem the code', 'MSAL submitted the code with the original verifier. Entra ID checked it against the challenge. This is Proof Key for Code Exchange (PKCE).', '0-1'],
           ['Cache the access token', 'Entra ID returned the same access token shown in the overview, with Orders.Read in its scope. MSAL cached it for later requests.', '1-0'],
         ],
@@ -96,7 +96,7 @@ export const chapters: Chapter[] = [
       actors: [['Storefront', Laptop], ['API Management', 'shield'], ['Orders API', Server]],
       script: [
         ['Reach the gateway', 'Azure API Management (APIM) receives the request for #1042. The token’s audience is still the Orders API, even though the gateway receives it first.', '0-1'],
-        ['Forward the request', 'APIM checks the signature, issuer, lifetime, audience and Orders.Read scope. It forwards the original token. The Orders API validates it and uses Alice’s identity to limit the lookup to her own orders.', '1-2'],
+        ['Forward the request', 'APIM validates the token and checks for Orders.Read. It forwards the same token to the Orders API, which validates it again and limits the lookup to Alice’s orders.', '1-2'],
       ],
       question: 'What if the request changes?',
       options: [
@@ -111,7 +111,7 @@ export const chapters: Chapter[] = [
     id: 'managed-identity', title: 'Managed Identity', icon: Cloud,
     pathLabel: 'App identity',
     story: 'The Orders API needs to read #1042 from Azure SQL Database. Alice’s token is for the API, not the database. The API connects as itself using its managed identity.',
-    bridge: 'Tracking updates are delayed. Can the store also use its own identity to look up Alice’s work address?',
+    bridge: 'Tracking updates are delayed. How can the store use Microsoft Graph’s /me endpoint to suggest Alice’s email address?',
     text: 'See why Alice’s Orders.Read scope and the API’s SQL permissions are separate.',
     anchor: '9-managed-identity',
   },
@@ -119,7 +119,7 @@ export const chapters: Chapter[] = [
     id: 'on-behalf-of', title: 'On-Behalf-Of', icon: Route,
     pathLabel: 'Delegation',
     story: 'Alice selects “Email me when tracking resumes.” The Orders API read SQL as itself. To suggest Alice’s work address, the Profile API needs to call Microsoft Graph on her behalf.',
-    bridge: 'Meanwhile, the operations team asks its AI assistant about the delay. Should it use Alice’s identity or its own?',
+    bridge: 'Operations asks its AI assistant about the delay. Does the assistant’s tool need Alice’s identity to check the deployment?',
     text: 'Look up Alice’s work address with delegated access to Microsoft Graph.',
     anchor: '12-on-behalf-of-obo-flow',
     lesson: {
@@ -127,8 +127,8 @@ export const chapters: Chapter[] = [
       actors: [['Storefront', Laptop], ['Profile API', Server], ['Entra ID', 'shield'], ['Microsoft Graph', Globe]],
       script: [
         ['Send token A', 'The storefront calls the Profile API with Alice’s delegated access token for that API. The Orders API token cannot be reused here.', '0-1'],
-        ['Request token B', 'The Profile API validates token A, then authenticates itself to Entra ID. It presents token A as proof of Alice’s delegated context and requests access to Microsoft Graph.', '1-2'],
-        ['Issue token B', 'Entra ID verifies the Profile API’s credentials and token A. It returns a new access token for Microsoft Graph with Alice’s delegated User.Read permission.', '2-1'],
+        ['Request token B', 'The Profile API validates token A, then authenticates itself to Entra ID. It presents token A to request access to Microsoft Graph on Alice’s behalf.', '1-2'],
+        ['Issue token B', 'Entra ID verifies the Profile API’s credentials and token A. It issues a token for Microsoft Graph with Alice’s user context and the delegated User.Read permission.', '2-1'],
         ['Call Graph with token B', 'The Profile API sends token B to Microsoft Graph to call /me. Token A stays out of this request because its audience is the Profile API.', '1-3'],
         ['Read Alice’s address', 'Graph sees Alice’s delegated context and the granted User.Read permission. Her profile includes a work email address. An app-only token cannot call /me.', '3-1'],
         ['Suggest the address', 'The Profile API returns the address for Alice to confirm for #1042. The Graph token stays on the server. Looking up an address does not send an email.', '1-0'],
@@ -144,24 +144,26 @@ export const chapters: Chapter[] = [
   {
     id: 'agents-mcp', title: 'AI agents & MCP', icon: Bot,
     pathLabel: 'AI agents',
-    story: 'Operations asks its assistant to investigate the tracking delay. Like the Orders API, the tool uses its own identity downstream. Here it reads Azure deployment details, not order data.',
+    story: 'Operations asks its AI assistant to check the tracking deployment. Unlike the Profile API, the assistant’s tool server calls Azure as itself, not on behalf of a user.',
     bridge: 'Alice saw #1042 and her work address. Operations saw the deployment, not her order. Which identity did each API see?',
     text: 'Compare the assistant’s tool access with the server’s permission to read Azure.',
     anchor: '11-mcp-server-to-azure-resource-manager',
     lesson: {
       headline: ['One tool.', 'Two identities.'],
-      actors: [['AI agent', Bot], ['MCP server', Boxes], ['Resource Manager', Database]],
+      actors: [['AI agent', Bot], ['MCP server', Boxes], ['Entra ID', 'shield'], ['ARM', Cloud]],
       script: [
-        ['Ask about tracking', 'The assistant calls a Model Context Protocol (MCP) server. The server validates the incoming token and checks whether the caller may use the summary tool for the tracking group.', '0-1'],
-        ['Read as the server', 'The MCP server uses its managed identity to obtain a token for Azure Resource Manager (ARM) and requests details about the tracking deployment.', '1-2'],
-        ['Evaluate Azure access', 'Azure checks the server’s Reader role on the tracking resource group. This Azure role allows it to inspect resources, not read rows in Azure SQL.', '2-1'],
-        ['Return the summary', 'Operations gets the deployment summary to investigate the delay. The tool never needed Alice’s order, email address or tokens. It has not changed the deployment.', '1-0'],
+        ['Call the tool', 'The AI agent sends an access token for the Model Context Protocol (MCP) server. The server validates it and checks whether the caller can use the summary tool for the tracking resource group.', '0-1'],
+        ['Request ARM token', 'The MCP server uses its managed identity to request a token for Azure Resource Manager (ARM). Unlike Chapter 5, this request does not use the incoming token.', '1-2'],
+        ['Issue ARM token', 'Entra ID issues a token for ARM that represents the MCP server’s managed identity. The token identifies the server; it does not grant the Reader role.', '2-1'],
+        ['Read deployment', 'The MCP server sends its ARM token with a request for the tracking deployment. ARM checks the server’s Azure role assignments, not the agent’s.', '1-3'],
+        ['Return details', 'In this example the server has Reader on the tracking resource group. ARM returns deployment details. Reader does not give the server permission to read orders in Azure SQL.', '3-1'],
+        ['Return summary', 'The MCP server sends the agent a summary for Operations. The ARM token stays on the server. The team can investigate the delay without seeing Alice’s order or email address.', '1-0'],
       ],
       question: 'What if one permission is missing?',
       options: [
         ['Both granted', 'Summary returned', 'The caller can use the tool for this group and the server can read the deployment.'],
         ['No tool access', 'Stopped at MCP', 'The caller cannot use the summary tool. The server makes no Azure request, even if it has Reader.'],
-        ['No Reader', 'Stopped at Azure', 'The caller can use the tool, but the server has no permission to read this group.'],
+        ['No read access', 'Stopped at Azure', 'The caller can use the tool, but no role grants the server permission to read this deployment.'],
       ],
       takeaway: 'This design uses the server’s own identity downstream. Tool permissions and Azure permissions are separate decisions; neither one implies the other.',
     },
